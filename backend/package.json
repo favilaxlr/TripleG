@@ -1,0 +1,48 @@
+{
+  "name": "triple-g-backend",
+  "version": "1.0.0",
+  "description": "API centralizada Triple G Landscaping and Irrigation LLC",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:memory": "tsx src/scripts/devMemory.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "seed": "tsx src/scripts/seed.ts",
+    "e2e": "tsx src/scripts/e2e.ts",
+    "mongo:memory": "tsx src/scripts/memoryMongo.ts",
+    "e2e:api": "tsx src/scripts/e2eApi.ts"
+  },
+  "keywords": [
+    "triple-g",
+    "landscaping",
+    "irrigation",
+    "api"
+  ],
+  "author": "Triple G Landscaping and Irrigation LLC",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.2",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.6",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^11.3.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.3"
+  }
+}
