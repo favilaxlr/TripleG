@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+
+# Builds / caches
+dist/
+.next/
+.expo/
+out/
+coverage/
+uploads-e2e/
+backend/.data/
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs / OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
