@@ -4,6 +4,7 @@ import { Hero } from "@/components/landing/Hero";
 import { Navbar } from "@/components/landing/Navbar";
 import { Plans } from "@/components/landing/Plans";
 import { QuoteForm } from "@/components/landing/QuoteForm";
+import { ServiceAreaMap } from "@/components/ServiceAreaMap";
 import { ServicesBento } from "@/components/landing/ServicesBento";
 
 export default function HomePage() {
@@ -16,6 +17,7 @@ export default function HomePage() {
         <BeforeAfter />
         <Plans />
         <QuoteForm />
+        <ServiceAreaMap />
       </main>
       <Footer />
     </>
