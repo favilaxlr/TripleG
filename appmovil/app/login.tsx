@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Text,
@@ -10,6 +11,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/auth";
 import { colors } from "@/constants/theme";
+
+const logo = require("../assets/images/logo.png");
 
 export default function LoginScreen() {
   const { login } = useAuth();
@@ -24,7 +27,9 @@ export default function LoginScreen() {
     try {
       await login(email.trim(), password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo iniciar sesión");
+      setError(
+        err instanceof Error ? err.message : "No se pudo iniciar sesión"
+      );
     } finally {
       setLoading(false);
     }
@@ -36,17 +41,22 @@ export default function LoginScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         className="flex-1 justify-center px-6"
       >
-        <Text className="text-sm font-semibold tracking-[4px] text-primary">
-          TRIPLE G
-        </Text>
-        <Text className="mt-3 text-3xl font-semibold text-primary">
-          Acceso móvil
-        </Text>
-        <Text className="mt-2 text-sm leading-5 text-slate">
-          Clientes y técnicos usan la misma app. El rol define la interfaz.
-        </Text>
+        <View className="items-center">
+          <Image
+            source={logo}
+            style={{ width: 190, height: 150 }}
+            resizeMode="contain"
+            accessibilityLabel="Triple G Landscaping and Irrigation LLC"
+          />
+          <Text className="mt-4 text-2xl font-semibold text-primary">
+            Acceso móvil
+          </Text>
+          <Text className="mt-1.5 text-center text-sm leading-5 text-slate">
+            Clientes y técnicos usan la misma app. El rol define la interfaz.
+          </Text>
+        </View>
 
-        <View className="mt-8 border border-border bg-white p-5">
+        <View className="mt-6 border border-border bg-white p-5">
           <Text className="mb-1.5 text-sm text-slate">Email</Text>
           <TextInput
             autoCapitalize="none"
@@ -77,7 +87,7 @@ export default function LoginScreen() {
           </View>
         </View>
 
-        <Text className="mt-4 text-xs leading-5 text-slate">
+        <Text className="mt-4 text-center text-xs leading-5 text-slate">
           Seed: client@tripleg.com / Client123! · tech@tripleg.com / Tech123!
         </Text>
       </KeyboardAvoidingView>

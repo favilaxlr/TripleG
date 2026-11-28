@@ -1,3 +1,11 @@
+import {
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  FileText,
+  HardHat,
+  Wrench,
+} from "lucide-react";
 import type { DashboardStats } from "@/lib/types";
 
 export function MetricsGrid({ stats }: { stats: DashboardStats }) {
@@ -7,29 +15,70 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
   const woProgress = stats.workOrdersByStatus.IN_PROGRESS || 0;
 
   const items = [
-    { label: "Cotizaciones nuevas", value: quotesNew },
-    { label: "Cotizadas", value: quotesQuoted },
-    { label: "Órdenes pendientes", value: woPending },
-    { label: "En progreso", value: woProgress },
-    { label: "Servicios activos", value: stats.activeServices },
-    { label: "Técnicos", value: stats.techs },
+    {
+      label: "Cotizaciones nuevas",
+      value: quotesNew,
+      icon: FileText,
+      highlight: quotesNew > 0,
+    },
+    {
+      label: "Cotizadas",
+      value: quotesQuoted,
+      icon: CheckCircle2,
+    },
+    {
+      label: "Órdenes pendientes",
+      value: woPending,
+      icon: Clock,
+    },
+    {
+      label: "En progreso",
+      value: woProgress,
+      icon: Wrench,
+      highlight: woProgress > 0,
+    },
+    {
+      label: "Servicios activos",
+      value: stats.activeServices,
+      icon: ClipboardList,
+    },
+    {
+      label: "Técnicos activos",
+      value: stats.techs,
+      icon: HardHat,
+    },
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className="border border-border bg-white px-5 py-4"
-        >
-          <p className="text-xs uppercase tracking-[0.18em] text-slate">
-            {item.label}
-          </p>
-          <p className="mt-2 text-3xl font-semibold text-primary">
-            {item.value}
-          </p>
-        </div>
-      ))}
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <div
+            key={item.label}
+            className="relative overflow-hidden border border-border bg-white p-5 transition-colors hover:border-primary/50"
+          >
+            <div
+              className={`absolute inset-x-0 top-0 h-0.5 ${
+                item.highlight ? "bg-accent" : "bg-transparent"
+              }`}
+            />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate">
+                  {item.label}
+                </p>
+                <p className="mt-2 text-3xl font-semibold tracking-tight text-primary">
+                  {item.value}
+                </p>
+              </div>
+              <div className="flex h-9 w-9 items-center justify-center border border-border bg-ice text-primary">
+                <Icon className="h-4 w-4" />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

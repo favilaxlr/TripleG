@@ -1,6 +1,21 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { Image, Text, View } from "react-native";
 import { colors } from "@/constants/theme";
+
+const logo = require("../../assets/images/logo.png");
+
+function HeaderLogo() {
+  return (
+    <View style={{ marginLeft: 14 }}>
+      <Image
+        source={logo}
+        style={{ width: 46, height: 38 }}
+        resizeMode="contain"
+        accessibilityLabel="Triple G"
+      />
+    </View>
+  );
+}
 
 function TabIcon({ label, focused }: { label: string; focused: boolean }) {
   return (
@@ -31,6 +46,7 @@ export default function ClientLayout() {
           color: colors.primary,
           fontWeight: "600",
         },
+        headerLeft: () => <HeaderLogo />,
         headerShadowVisible: false,
       }}
     >
