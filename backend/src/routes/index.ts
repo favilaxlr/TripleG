@@ -1,10 +1,14 @@
 import { Router } from "express";
-import { dashboardStats } from "../controllers/statsController";
+import { adminReports, dashboardStats } from "../controllers/statsController";
 import { authenticate, authorize } from "../middleware/auth";
 import { asyncHandler } from "../utils/asyncHandler";
 import authRoutes from "./authRoutes";
+import crewRoutes from "./crewRoutes";
+import paymentRoutes from "./paymentRoutes";
+import proposalRoutes from "./proposalRoutes";
 import quoteRoutes from "./quoteRoutes";
 import serviceRoutes from "./serviceRoutes";
+import userRoutes from "./userRoutes";
 import workOrderRoutes from "./workOrderRoutes";
 
 const router = Router();
@@ -25,7 +29,18 @@ router.get(
   asyncHandler(dashboardStats)
 );
 
+router.get(
+  "/admin/reports",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(adminReports)
+);
+
 router.use("/auth", authRoutes);
+router.use("/users", userRoutes);
+router.use("/crews", crewRoutes);
+router.use("/payments", paymentRoutes);
+router.use("/proposals", proposalRoutes);
 router.use("/services", serviceRoutes);
 router.use("/quotes", quoteRoutes);
 router.use("/work-orders", workOrderRoutes);

@@ -17,17 +17,34 @@ function HeaderLogo() {
   );
 }
 
-function TabIcon({ label, focused }: { label: string; focused: boolean }) {
+function TabBadge({
+  code,
+  focused,
+}: {
+  code: string;
+  focused: boolean;
+}) {
   return (
-    <Text
+    <View
       style={{
-        fontSize: 10,
-        fontWeight: "600",
-        color: focused ? colors.accent : colors.slate,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderWidth: 1,
+        borderColor: focused ? colors.accent : colors.border,
+        backgroundColor: focused ? colors.primary : colors.ice,
       }}
     >
-      {label}
-    </Text>
+      <Text
+        style={{
+          fontSize: 9,
+          fontWeight: "700",
+          letterSpacing: 0.6,
+          color: focused ? colors.white : colors.slate,
+        }}
+      >
+        {code}
+      </Text>
+    </View>
   );
 }
 
@@ -35,11 +52,18 @@ export default function ClientLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.slate,
         tabBarStyle: {
           backgroundColor: colors.white,
           borderTopColor: colors.border,
+          height: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: "600",
         },
         headerStyle: { backgroundColor: colors.white },
         headerTitleStyle: {
@@ -55,7 +79,7 @@ export default function ClientLayout() {
         options={{
           title: "Mi servicio",
           tabBarIcon: ({ focused }) => (
-            <TabIcon label="HOME" focused={focused} />
+            <TabBadge code="INI" focused={focused} />
           ),
           tabBarLabel: "Inicio",
         }}
@@ -65,7 +89,7 @@ export default function ClientLayout() {
         options={{
           title: "Solicitar",
           tabBarIcon: ({ focused }) => (
-            <TabIcon label="REQ" focused={focused} />
+            <TabBadge code="SOL" focused={focused} />
           ),
           tabBarLabel: "Solicitar",
         }}
@@ -75,7 +99,7 @@ export default function ClientLayout() {
         options={{
           title: "Mi Jardín",
           tabBarIcon: ({ focused }) => (
-            <TabIcon label="GARDEN" focused={focused} />
+            <TabBadge code="JAR" focused={focused} />
           ),
           tabBarLabel: "Jardín",
         }}
@@ -85,9 +109,19 @@ export default function ClientLayout() {
         options={{
           title: "Mi plan",
           tabBarIcon: ({ focused }) => (
-            <TabIcon label="PLAN" focused={focused} />
+            <TabBadge code="PLN" focused={focused} />
           ),
           tabBarLabel: "Plan",
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Mi perfil",
+          tabBarIcon: ({ focused }) => (
+            <TabBadge code="USR" focused={focused} />
+          ),
+          tabBarLabel: "Perfil",
         }}
       />
     </Tabs>

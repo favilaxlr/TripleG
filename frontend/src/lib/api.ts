@@ -1,9 +1,23 @@
 import type {
+  AdminReportsData,
+  ClientOption,
+  Crew,
+  CrewSpecialty,
   DashboardStats,
+  ManagedUser,
+  PaymentConfig,
+  PaymentMode,
+  Proposal,
   QuoteRequest,
+  SavedPaymentMethod,
   Service,
+  SetupIntentResponse,
+  SignatureMethod,
+  TimeSummary,
   User,
+  UserRole,
   WorkOrder,
+  WorkOrderPriority,
 } from "./types";
 
 const API_URL =
@@ -45,6 +59,19 @@ async function request<T>(
 }
 
 export const api = {
+  register(body: {
+    name: string;
+    email: string;
+    password: string;
+    address?: string;
+    phone?: string;
+  }) {
+    return request<{ token: string; user: User }>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  },
+
   login(email: string, password: string) {
     return request<{ token: string; user: User }>("/auth/login", {
       method: "POST",
@@ -56,15 +83,89 @@ export const api = {
     return request<{ user: User }>("/auth/me", {}, token);
   },
 
+  updateProfile(
+    token: string,
+    body: { name?: string; phone?: string; address?: string }
+  ) {
+    return request<{ user: User }>(
+      "/auth/me",
+      { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  getPaymentConfig(token: string) {
+    return request<PaymentConfig>("/payments/config", {}, token);
+  },
+
+  listPaymentMethods(token: string) {
+    return request<{ mode: PaymentMode; methods: SavedPaymentMethod[] }>(
+      "/payments/methods",
+      {},
+      token
+    );
+  },
+
+  createSetupIntent(token: string) {
+    return request<SetupIntentResponse>(
+      "/payments/setup-intent",
+      { method: "POST", body: JSON.stringify({}) },
+      token
+    );
+  },
+
+  confirmPaymentMethod(
+    token: string,
+    body:
+      | { paymentMethodId: string; holderName?: string; setDefault?: boolean }
+      | {
+          brand: string;
+          last4: string;
+          expMonth: number;
+          expYear: number;
+          holderName?: string;
+          setDefault?: boolean;
+        }
+  ) {
+    return request<{
+      method: SavedPaymentMethod;
+      methods: SavedPaymentMethod[];
+    }>(
+      "/payments/methods/confirm",
+      { method: "POST", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  setDefaultPaymentMethod(token: string, paymentMethodId: string) {
+    return request<{ methods: SavedPaymentMethod[] }>(
+      `/payments/methods/${encodeURIComponent(paymentMethodId)}/default`,
+      { method: "PATCH" },
+      token
+    );
+  },
+
+  deletePaymentMethod(token: string, paymentMethodId: string) {
+    return request<{ methods: SavedPaymentMethod[] }>(
+      `/payments/methods/${encodeURIComponent(paymentMethodId)}`,
+      { method: "DELETE" },
+      token
+    );
+  },
+
   listServices() {
     return request<{ services: Service[] }>("/services");
   },
 
-  createQuote(payload: FormData) {
-    return request<{ quote: QuoteRequest }>("/quotes", {
-      method: "POST",
-      body: payload,
-    });
+  createQuote(payload: FormData, token?: string | null) {
+    return request<{ quote: QuoteRequest }>(
+      "/quotes",
+      {
+        method: "POST",
+        body: payload,
+      },
+      token
+    );
   },
 
   adminStats(token: string) {
@@ -83,7 +184,20 @@ export const api = {
   updateQuote(
     token: string,
     id: string,
-    body: Partial<Pick<QuoteRequest, "status" | "estimatedPrice" | "description">>
+    body: Partial<
+      Pick<
+        QuoteRequest,
+        | "clientName"
+        | "clientEmail"
+        | "clientPhone"
+        | "address"
+        | "serviceType"
+        | "yardSize"
+        | "status"
+        | "estimatedPrice"
+        | "description"
+      >
+    >
   ) {
     return request<{ quote: QuoteRequest }>(
       `/quotes/${id}`,
@@ -97,6 +211,8 @@ export const api = {
     id: string,
     body: {
       assignedTechId?: string;
+      assignedCrewId?: string;
+      priority?: WorkOrderPriority;
       scheduledDate?: string;
       estimatedPrice?: number;
       title?: string;
@@ -109,14 +225,49 @@ export const api = {
     );
   },
 
-  listWorkOrders(token: string, params?: { status?: string; date?: string }) {
+  listWorkOrders(
+    token: string,
+    params?: {
+      status?: string;
+      date?: string;
+      from?: string;
+      to?: string;
+      techId?: string;
+      crewId?: string;
+    }
+  ) {
     const search = new URLSearchParams();
     if (params?.status) search.set("status", params.status);
     if (params?.date) search.set("date", params.date);
+    if (params?.from) search.set("from", params.from);
+    if (params?.to) search.set("to", params.to);
+    if (params?.techId) search.set("techId", params.techId);
+    if (params?.crewId) search.set("crewId", params.crewId);
     const q = search.toString() ? `?${search}` : "";
     return request<{ workOrders: WorkOrder[] }>(
       `/work-orders${q}`,
       {},
+      token
+    );
+  },
+
+  createWorkOrder(
+    token: string,
+    body: {
+      clientId: string;
+      assignedTechId?: string;
+      assignedCrewId?: string;
+      priority?: WorkOrderPriority;
+      scheduledDate?: string;
+      estimatedDurationMinutes?: number;
+      address?: string;
+      title?: string;
+      techNotes?: string;
+    }
+  ) {
+    return request<{ workOrder: WorkOrder }>(
+      "/work-orders",
+      { method: "POST", body: JSON.stringify(body) },
       token
     );
   },
@@ -132,12 +283,35 @@ export const api = {
     }>("/work-orders/meta/techs", {}, token);
   },
 
+  listClients(token: string) {
+    return request<{ clients: ClientOption[] }>(
+      "/work-orders/meta/clients",
+      {},
+      token
+    );
+  },
+
+  getTimeSummary(token: string, params?: { from?: string; to?: string }) {
+    const search = new URLSearchParams();
+    if (params?.from) search.set("from", params.from);
+    if (params?.to) search.set("to", params.to);
+    const q = search.toString() ? `?${search}` : "";
+    return request<{ summary: TimeSummary }>(
+      `/work-orders/summary/time${q}`,
+      {},
+      token
+    );
+  },
+
   updateWorkOrder(
     token: string,
     id: string,
     body: {
       assignedTechId?: string;
+      assignedCrewId?: string;
+      priority?: WorkOrderPriority;
       scheduledDate?: string;
+      estimatedDurationMinutes?: number;
       status?: string;
       techNotes?: string;
     }
@@ -145,6 +319,275 @@ export const api = {
     return request<{ workOrder: WorkOrder }>(
       `/work-orders/${id}`,
       { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  startWorkTimer(token: string, id: string, note?: string) {
+    return request<{ workOrder: WorkOrder }>(
+      `/work-orders/${id}/timer/start`,
+      { method: "POST", body: JSON.stringify({ note }) },
+      token
+    );
+  },
+
+  stopWorkTimer(token: string, id: string, note?: string) {
+    return request<{ workOrder: WorkOrder }>(
+      `/work-orders/${id}/timer/stop`,
+      { method: "POST", body: JSON.stringify({ note }) },
+      token
+    );
+  },
+
+  listProposals(token: string, status?: string) {
+    const q = status ? `?status=${encodeURIComponent(status)}` : "";
+    return request<{ proposals: Proposal[] }>(`/proposals${q}`, {}, token);
+  },
+
+  createProposal(
+    token: string,
+    body: {
+      quoteId?: string;
+      clientName: string;
+      clientEmail: string;
+      clientPhone?: string;
+      address: string;
+      title: string;
+      summary?: string;
+      items: Array<{
+        description: string;
+        quantity: number;
+        unitPrice: number;
+      }>;
+      taxRate?: number;
+      terms?: string;
+      validUntil?: string;
+      sendImmediately?: boolean;
+    }
+  ) {
+    return request<{ proposal: Proposal }>(
+      "/proposals",
+      { method: "POST", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  updateProposal(
+    token: string,
+    id: string,
+    body: {
+      clientName?: string;
+      clientEmail?: string;
+      clientPhone?: string;
+      address?: string;
+      title?: string;
+      summary?: string;
+      items?: Array<{
+        description: string;
+        quantity: number;
+        unitPrice: number;
+      }>;
+      taxRate?: number;
+      terms?: string;
+      validUntil?: string;
+      status?: "DRAFT" | "SENT" | "EXPIRED";
+    }
+  ) {
+    return request<{ proposal: Proposal }>(
+      `/proposals/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  convertProposal(
+    token: string,
+    id: string,
+    body: {
+      assignedTechId?: string;
+      assignedCrewId?: string;
+      priority?: WorkOrderPriority;
+      scheduledDate?: string;
+      title?: string;
+    }
+  ) {
+    return request<{ workOrder: WorkOrder; proposal: Proposal }>(
+      `/proposals/${id}/convert`,
+      { method: "POST", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  getPublicProposal(publicToken: string) {
+    return request<{ proposal: Proposal }>(
+      `/proposals/public/${encodeURIComponent(publicToken)}`
+    );
+  },
+
+  signPublicProposal(
+    publicToken: string,
+    body: {
+      method: SignatureMethod;
+      typedName: string;
+      signatureDataUrl?: string;
+      acceptedTerms: boolean;
+    },
+    authToken?: string | null
+  ) {
+    return request<{ proposal: Proposal }>(
+      `/proposals/public/${encodeURIComponent(publicToken)}/sign`,
+      { method: "POST", body: JSON.stringify(body) },
+      authToken
+    );
+  },
+
+  declinePublicProposal(publicToken: string, reason?: string) {
+    return request<{ proposal: Proposal }>(
+      `/proposals/public/${encodeURIComponent(publicToken)}/decline`,
+      { method: "POST", body: JSON.stringify({ reason }) }
+    );
+  },
+
+  deleteQuote(token: string, id: string) {
+    return request<{ deleted: boolean; id: string }>(
+      `/quotes/${id}`,
+      { method: "DELETE" },
+      token
+    );
+  },
+
+  deleteProposal(token: string, id: string) {
+    return request<{ deleted: boolean; id: string }>(
+      `/proposals/${id}`,
+      { method: "DELETE" },
+      token
+    );
+  },
+
+  // --- Admin Users Management ---
+  listUsers(
+    token: string,
+    params?: { role?: string; status?: string; search?: string }
+  ) {
+    const search = new URLSearchParams();
+    if (params?.role) search.set("role", params.role);
+    if (params?.status) search.set("status", params.status);
+    if (params?.search) search.set("search", params.search);
+    const q = search.toString() ? `?${search}` : "";
+    return request<{ users: ManagedUser[] }>(`/users${q}`, {}, token);
+  },
+
+  createUser(
+    token: string,
+    body: {
+      name: string;
+      email: string;
+      password: string;
+      role: UserRole;
+      phone?: string;
+      address?: string;
+      isActive?: boolean;
+    }
+  ) {
+    return request<{ user: ManagedUser }>(
+      "/users",
+      { method: "POST", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  updateUser(
+    token: string,
+    id: string,
+    body: {
+      name?: string;
+      email?: string;
+      password?: string;
+      role?: UserRole;
+      phone?: string;
+      address?: string;
+      isActive?: boolean;
+    }
+  ) {
+    return request<{ user: ManagedUser }>(
+      `/users/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  deleteUser(token: string, id: string) {
+    return request<{ deleted: boolean; id: string }>(
+      `/users/${id}`,
+      { method: "DELETE" },
+      token
+    );
+  },
+
+  // --- Admin Reports ---
+  getAdminReports(token: string, params?: { from?: string; to?: string }) {
+    const search = new URLSearchParams();
+    if (params?.from) search.set("from", params.from);
+    if (params?.to) search.set("to", params.to);
+    const q = search.toString() ? `?${search}` : "";
+    return request<AdminReportsData>(`/admin/reports${q}`, {}, token);
+  },
+
+  // --- Admin Crews ---
+  listCrews(
+    token: string,
+    params?: { specialty?: string; status?: string }
+  ) {
+    const search = new URLSearchParams();
+    if (params?.specialty) search.set("specialty", params.specialty);
+    if (params?.status) search.set("status", params.status);
+    const q = search.toString() ? `?${search}` : "";
+    return request<{ crews: Crew[] }>(`/crews${q}`, {}, token);
+  },
+
+  createCrew(
+    token: string,
+    body: {
+      name: string;
+      code?: string;
+      specialty: CrewSpecialty;
+      leaderId?: string;
+      memberIds: string[];
+      isActive?: boolean;
+      notes?: string;
+    }
+  ) {
+    return request<{ crew: Crew }>(
+      "/crews",
+      { method: "POST", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  updateCrew(
+    token: string,
+    id: string,
+    body: {
+      name?: string;
+      code?: string;
+      specialty?: CrewSpecialty;
+      leaderId?: string;
+      memberIds?: string[];
+      isActive?: boolean;
+      notes?: string;
+    }
+  ) {
+    return request<{ crew: Crew }>(
+      `/crews/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
+  },
+
+  deleteCrew(token: string, id: string) {
+    return request<{ deleted: boolean; id: string }>(
+      `/crews/${id}`,
+      { method: "DELETE" },
       token
     );
   },
@@ -163,4 +606,24 @@ export function dateInputToIso(dateStr: string, hour = 10): string {
     throw new Error("Invalid date input");
   }
   return new Date(year, month - 1, day, hour, 0, 0, 0).toISOString();
+}
+
+/** Combine `<input type="date">` and `<input type="time">` into local ISO timestamp. */
+export function dateTimeInputToIso(dateStr: string, timeStr = "09:00"): string {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const [hourStr, minStr] = timeStr.split(":");
+  const hour = Number(hourStr);
+  const minute = Number(minStr);
+  if (!year || !month || !day) {
+    throw new Error("Invalid date input");
+  }
+  return new Date(
+    year,
+    month - 1,
+    day,
+    Number.isFinite(hour) ? hour : 9,
+    Number.isFinite(minute) ? minute : 0,
+    0,
+    0
+  ).toISOString();
 }

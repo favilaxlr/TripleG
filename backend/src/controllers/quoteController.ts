@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { Crew } from "../models/Crew";
 import { QuoteRequest, QUOTE_STATUSES } from "../models/QuoteRequest";
 import { SERVICE_CATEGORIES } from "../models/Service";
 import { User } from "../models/User";
@@ -105,10 +106,29 @@ export async function getQuote(req: Request, res: Response): Promise<void> {
   res.json({ quote });
 }
 
-export async function updateQuote(req: Request, res: Response): Promise<void> {
-  const { status, estimatedPrice, description, yardSize } = req.body;
+export const updateQuote = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const {
+    clientName,
+    clientEmail,
+    clientPhone,
+    address,
+    serviceType,
+    status,
+    estimatedPrice,
+    description,
+    yardSize,
+  } = req.body;
   const updates: Record<string, unknown> = {};
 
+  if (clientName !== undefined) updates.clientName = clientName;
+  if (clientEmail !== undefined)
+    updates.clientEmail = String(clientEmail).toLowerCase();
+  if (clientPhone !== undefined) updates.clientPhone = clientPhone;
+  if (address !== undefined) updates.address = address;
+  if (serviceType !== undefined) updates.serviceType = serviceType;
   if (status) {
     if (!QUOTE_STATUSES.includes(status)) {
       res.status(400).json({ message: "Invalid status" });
@@ -130,6 +150,15 @@ export async function updateQuote(req: Request, res: Response): Promise<void> {
     return;
   }
   res.json({ quote });
+};
+
+export async function deleteQuote(req: Request, res: Response): Promise<void> {
+  const quote = await QuoteRequest.findByIdAndDelete(req.params.id);
+  if (!quote) {
+    res.status(404).json({ message: "Quote not found" });
+    return;
+  }
+  res.json({ deleted: true, id: quote._id });
 }
 
 export async function addQuoteImages(
@@ -183,7 +212,7 @@ export async function convertQuoteToWorkOrder(
     quote.clientId = client._id;
   }
 
-  const { assignedTechId, title } = req.body;
+  const { assignedTechId, assignedCrewId, priority, title } = req.body;
   let scheduledDate: Date | undefined;
   try {
     scheduledDate = parseScheduledDate(req.body.scheduledDate);
@@ -192,10 +221,27 @@ export async function convertQuoteToWorkOrder(
     return;
   }
 
+  let effectiveTechId = assignedTechId || undefined;
+  let effectiveCrewId = assignedCrewId || undefined;
+  if (effectiveCrewId) {
+    const crew = await Crew.findById(effectiveCrewId);
+    if (!crew) {
+      res.status(400).json({ message: "Invalid assignedCrewId" });
+      return;
+    }
+    if (!effectiveTechId && crew.leaderId) {
+      effectiveTechId = crew.leaderId.toString();
+    }
+  }
+
   const workOrder = await WorkOrder.create({
     clientId,
     quoteId: quote._id,
-    assignedTechId,
+    assignedTechId: effectiveTechId,
+    assignedCrewId: effectiveCrewId,
+    assignedBy: effectiveTechId || effectiveCrewId ? req.user!.id : undefined,
+    assignedAt: effectiveTechId || effectiveCrewId ? new Date() : undefined,
+    priority: priority || "NORMAL",
     scheduledDate,
     address: quote.address,
     title: title || `${quote.serviceType} — ${quote.clientName}`,
@@ -211,6 +257,8 @@ export async function convertQuoteToWorkOrder(
   const populated = await WorkOrder.findById(workOrder._id)
     .populate("clientId", "name email phone address")
     .populate("assignedTechId", "name email phone")
+    .populate("assignedCrewId", "name code specialty leaderId memberIds")
+    .populate("assignedBy", "name email")
     .populate("quoteId");
 
   res.status(201).json({ workOrder: populated, quote });

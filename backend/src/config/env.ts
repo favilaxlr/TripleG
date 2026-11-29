@@ -9,4 +9,6 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || "dev-only-secret-change-me",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   uploadDir: path.resolve(process.env.UPLOAD_DIR || "uploads"),
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
+  stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || "",
 };

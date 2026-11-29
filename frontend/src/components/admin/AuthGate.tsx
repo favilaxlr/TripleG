@@ -17,7 +17,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       const token = getToken();
       const stored = getStoredUser();
       if (!token) {
-        router.replace("/admin/login");
+        router.replace("/login");
         return;
       }
 
@@ -25,7 +25,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         const { user } = await api.me(token);
         if (user.role !== "ADMIN") {
           clearSession();
-          router.replace("/admin/login");
+          router.replace("/login");
           return;
         }
         saveSession(token, user);
@@ -35,7 +35,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         if (stored?.role === "ADMIN" && token) {
           // offline fallback not allowed — force login
         }
-        router.replace("/admin/login");
+        router.replace("/login");
       }
     }
 

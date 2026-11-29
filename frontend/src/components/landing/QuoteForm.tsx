@@ -1,17 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
   ImagePlus,
   MapPin,
   PhoneCall,
+  UserCheck,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { AUTH_CHANGE_EVENT, getStoredUser, getToken } from "@/lib/auth";
+import {
+  createQuoteSchema,
+  validateWithSchema,
+  type FieldErrors,
+} from "@/lib/validations";
 import { Button } from "@/components/ui/button";
-import type { ServiceCategory } from "@/lib/types";
+import type { ServiceCategory, User } from "@/lib/types";
 
 const serviceTypes: { value: ServiceCategory; label: string }[] = [
   { value: "IRRIGATION", label: "Riego Inteligente / Reparación" },
@@ -23,8 +31,24 @@ export function QuoteForm() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [clientUser, setClientUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      const stored = getStoredUser();
+      setClientUser(stored?.role === "CLIENT" ? stored : null);
+    };
+    sync();
+    window.addEventListener(AUTH_CHANGE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const urls = files.map((file) => URL.createObjectURL(file));
@@ -47,17 +71,42 @@ export function QuoteForm() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setSuccess(false);
 
     const form = e.currentTarget;
-    const data = new FormData(form);
-    data.delete("images");
+    const raw = new FormData(form);
+    const check = validateWithSchema(createQuoteSchema, {
+      clientName: String(raw.get("clientName") || ""),
+      clientEmail: String(raw.get("clientEmail") || ""),
+      clientPhone: String(raw.get("clientPhone") || ""),
+      yardSize: String(raw.get("yardSize") || ""),
+      address: String(raw.get("address") || ""),
+      serviceType: String(raw.get("serviceType") || ""),
+      description: String(raw.get("description") || ""),
+    });
+
+    if (!check.success) {
+      setFieldErrors(check.fieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
+    setLoading(true);
+
+    const data = new FormData();
+    data.set("clientName", check.data.clientName);
+    data.set("clientEmail", check.data.clientEmail);
+    data.set("clientPhone", check.data.clientPhone);
+    if (check.data.yardSize) data.set("yardSize", check.data.yardSize);
+    data.set("address", check.data.address);
+    data.set("serviceType", check.data.serviceType);
+    data.set("description", check.data.description);
     files.forEach((file) => data.append("images", file));
 
     try {
-      await api.createQuote(data);
+      const token = clientUser ? getToken() : null;
+      await api.createQuote(data, token);
       setSuccess(true);
       form.reset();
       setFiles([]);
@@ -123,14 +172,46 @@ export function QuoteForm() {
         </div>
 
         <form
+          key={clientUser?.id || "guest"}
           onSubmit={onSubmit}
+          noValidate
           className="border border-border bg-ice p-6 sm:p-8"
         >
+          {clientUser ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border border-accent/40 bg-accent/10 px-4 py-2.5 text-xs text-primary">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <UserCheck className="h-4 w-4 text-accent" />
+                Conectado como {clientUser.name} — datos precargados de tu
+                perfil
+              </span>
+              <Link
+                href="/portal"
+                className="font-semibold underline underline-offset-2"
+              >
+                Ir a Mi Portal
+              </Link>
+            </div>
+          ) : (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border border-border bg-white px-4 py-2.5 text-xs text-slate">
+              <span>
+                ¿Quieres guardar tu dirección y tarjeta para pagos más rápidos?
+              </span>
+              <Link
+                href="/login?mode=register"
+                className="font-semibold text-primary underline underline-offset-2 hover:text-accent"
+              >
+                Registrar una cuenta
+              </Link>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Nombre completo"
               name="clientName"
               placeholder="Ej. Ana Pérez"
+              defaultValue={clientUser?.name}
+              error={fieldErrors.clientName}
               required
             />
             <Field
@@ -138,24 +219,31 @@ export function QuoteForm() {
               name="clientEmail"
               type="email"
               placeholder="nombre@correo.com"
+              defaultValue={clientUser?.email}
+              error={fieldErrors.clientEmail}
               required
             />
             <Field
               label="Teléfono"
               name="clientPhone"
               placeholder="+1 (555) 000-0000"
+              defaultValue={clientUser?.phone}
+              error={fieldErrors.clientPhone}
               required
             />
             <Field
               label="Tamaño aproximado"
               name="yardSize"
               placeholder="ej. 2,000 sq ft"
+              error={fieldErrors.yardSize}
             />
             <div className="sm:col-span-2">
               <Field
                 label="Dirección de la propiedad"
                 name="address"
                 placeholder="Calle, número y ciudad"
+                defaultValue={clientUser?.address}
+                error={fieldErrors.address}
                 required
               />
             </div>
@@ -192,9 +280,15 @@ export function QuoteForm() {
                 name="description"
                 required
                 rows={4}
-                className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary"
+                aria-invalid={Boolean(fieldErrors.description)}
+                className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary aria-[invalid=true]:border-red-400"
                 placeholder="Describe el proyecto, fugas, zonas sin cobertura o plan de mantenimiento..."
               />
+              {fieldErrors.description && (
+                <p className="mt-1 text-xs text-red-700" role="alert">
+                  {fieldErrors.description}
+                </p>
+              )}
             </div>
 
             <div className="sm:col-span-2">
@@ -283,12 +377,16 @@ function Field({
   type = "text",
   required,
   placeholder,
+  defaultValue,
+  error,
 }: {
   label: string;
   name: string;
   type?: string;
   required?: boolean;
   placeholder?: string;
+  defaultValue?: string;
+  error?: string;
 }) {
   return (
     <div>
@@ -304,8 +402,15 @@ function Field({
         type={type}
         required={required}
         placeholder={placeholder}
-        className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary"
+        defaultValue={defaultValue}
+        aria-invalid={Boolean(error)}
+        className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary aria-[invalid=true]:border-red-400"
       />
+      {error && (
+        <p className="mt-1 text-xs text-red-700" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

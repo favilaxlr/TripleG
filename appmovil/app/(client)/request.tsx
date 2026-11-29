@@ -14,6 +14,11 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { colors } from "@/constants/theme";
 import type { ServiceCategory } from "@/lib/types";
+import {
+  clientRequestSchema,
+  validateWithSchema,
+  type FieldErrors,
+} from "@/lib/validations";
 
 type Mode = "SERVICE" | "LEAK";
 
@@ -28,6 +33,7 @@ export default function ClientRequestScreen() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   async function pickPhoto() {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -51,25 +57,37 @@ export default function ClientRequestScreen() {
 
   async function submit() {
     if (!user) return;
-    setLoading(true);
     setError(null);
     setMessage(null);
+
+    const effectiveAddress = address.trim() || user.address || "";
+    const effectiveDescription =
+      mode === "LEAK"
+        ? `REPORTE DE FUGA: ${description.trim() || "Fuga en aspersor"}`
+        : description.trim();
+
+    const check = validateWithSchema(clientRequestSchema, {
+      address: effectiveAddress,
+      description: effectiveDescription,
+    });
+    if (!check.success) {
+      setFieldErrors(check.fieldErrors);
+      setError(check.firstError);
+      return;
+    }
+    setFieldErrors({});
+    setLoading(true);
 
     const form = new FormData();
     form.append("clientName", user.name);
     form.append("clientEmail", user.email);
     form.append("clientPhone", user.phone || "N/A");
-    form.append("address", address || user.address || "Sin dirección");
+    form.append("address", check.data.address);
     form.append(
       "serviceType",
       mode === "LEAK" ? "IRRIGATION" : serviceType
     );
-    form.append(
-      "description",
-      mode === "LEAK"
-        ? `REPORTE DE FUGA: ${description || "Fuga en aspersor"}`
-        : description
-    );
+    form.append("description", check.data.description);
 
     if (photo) {
       form.append("images", {
@@ -155,17 +173,28 @@ export default function ClientRequestScreen() {
         <TextInput
           value={address}
           onChangeText={setAddress}
-          className="mb-4 border border-border px-3 py-2.5 text-sm text-carbon"
+          className="border px-3 py-2.5 text-sm text-carbon"
+          style={{
+            borderColor: fieldErrors.address ? "#dc2626" : colors.border,
+          }}
           placeholderTextColor={colors.slate}
         />
+        {fieldErrors.address ? (
+          <Text className="mt-1 text-xs text-red-700">
+            {fieldErrors.address}
+          </Text>
+        ) : null}
 
-        <Text className="mb-1.5 text-sm text-slate">Descripción</Text>
+        <Text className="mb-1.5 mt-4 text-sm text-slate">Descripción</Text>
         <TextInput
           value={description}
           onChangeText={setDescription}
           multiline
           numberOfLines={4}
-          className="min-h-[96px] border border-border px-3 py-2.5 text-sm text-carbon"
+          className="min-h-[96px] border px-3 py-2.5 text-sm text-carbon"
+          style={{
+            borderColor: fieldErrors.description ? "#dc2626" : colors.border,
+          }}
           placeholder={
             mode === "LEAK"
               ? "Ej. Aspersor zona frontal goteando"
@@ -174,6 +203,11 @@ export default function ClientRequestScreen() {
           placeholderTextColor={colors.slate}
           textAlignVertical="top"
         />
+        {fieldErrors.description ? (
+          <Text className="mt-1 text-xs text-red-700">
+            {fieldErrors.description}
+          </Text>
+        ) : null}
 
         <View className="mt-4">
           <Button

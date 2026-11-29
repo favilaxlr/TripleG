@@ -1,14 +1,19 @@
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
-import { Image, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Image, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Screen } from "@/components/ui/Screen";
-import { openInMaps, openInWaze } from "@/lib/maps";
-import { api, mediaUrl, personName, workAddress } from "@/lib/api";
+import {
+  callPhone,
+  openInMaps,
+  openInWaze,
+  openWhatsAppEnCamino,
+} from "@/lib/maps";
+import { api, clientPhone, mediaUrl, personName, workAddress } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { colors } from "@/constants/theme";
 import type { WorkOrder } from "@/lib/types";
@@ -21,6 +26,16 @@ export default function TechOrderDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [coords, setCoords] = useState<string | null>(null);
+  const [dataSaver, setDataSaver] = useState(true);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const activeEntry = order?.timeEntries?.find((e) => !e.endedAt) || null;
+
+  useEffect(() => {
+    if (!activeEntry) return;
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [activeEntry]);
 
   const load = useCallback(async () => {
     if (!token || !id) return;
@@ -57,7 +72,11 @@ export default function TechOrderDetailScreen() {
     setBusy(true);
     setError(null);
     try {
-      await captureLocation();
+      try {
+        await captureLocation();
+      } catch {
+        // GPS optional on web/desktop browsers
+      }
       const { workOrder } = await api.checkIn(token, id);
       setOrder(workOrder);
     } catch (err) {
@@ -81,61 +100,89 @@ export default function TechOrderDetailScreen() {
     }
   }
 
-  async function uploadPhotos(kind: "before" | "after") {
+  async function toggleTimer() {
     if (!token || !id) return;
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    let asset: ImagePicker.ImagePickerAsset | null = null;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = activeEntry
+        ? await api.stopWorkTimer(token, id)
+        : await api.startWorkTimer(token, id);
+      setOrder(res.workOrder);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error de cronómetro");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-    if (perm.granted) {
-      const shot = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-      if (!shot.canceled) asset = shot.assets[0];
-    } else {
-      const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!lib.granted) {
-        setError("Se necesita permiso de cámara o galería");
+  async function appendAssetToForm(
+    form: FormData,
+    item: ImagePicker.ImagePickerAsset,
+    kind: "before" | "after"
+  ) {
+    const filename = item.fileName || `${kind}-${Date.now()}.jpg`;
+    if (Platform.OS === "web") {
+      const webAsset = item as ImagePicker.ImagePickerAsset & { file?: File };
+      if (webAsset.file instanceof File) {
+        form.append("photos", webAsset.file, webAsset.file.name || filename);
         return;
       }
+      const resp = await fetch(item.uri);
+      const blob = await resp.blob();
+      form.append("photos", blob, filename);
+      return;
+    }
+    form.append("photos", {
+      uri: item.uri,
+      name: filename,
+      type: item.mimeType || "image/jpeg",
+    } as unknown as Blob);
+  }
+
+  async function uploadPhotos(kind: "before" | "after") {
+    if (!token || !id) return;
+    setError(null);
+    const quality = dataSaver ? 0.45 : 0.75;
+    let assets: ImagePicker.ImagePickerAsset[] = [];
+
+    if (Platform.OS === "web") {
       const picked = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
-        quality: 0.7,
+        quality,
         allowsMultipleSelection: true,
         selectionLimit: 4,
       });
       if (picked.canceled) return;
-      setBusy(true);
-      try {
-        const form = new FormData();
-        for (const item of picked.assets) {
-          form.append("photos", {
-            uri: item.uri,
-            name: item.fileName || `${kind}.jpg`,
-            type: item.mimeType || "image/jpeg",
-          } as unknown as Blob);
+      assets = picked.assets;
+    } else {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (perm.granted) {
+        const shot = await ImagePicker.launchCameraAsync({ quality });
+        if (!shot.canceled) assets = shot.assets;
+      } else {
+        const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!lib.granted) {
+          setError("Se necesita permiso de cámara o galería");
+          return;
         }
-        const { workOrder } = await api.uploadWorkPhotos(
-          token,
-          id,
-          kind,
-          form
-        );
-        setOrder(workOrder);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Upload fallido");
-      } finally {
-        setBusy(false);
+        const picked = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images"],
+          quality,
+          allowsMultipleSelection: true,
+          selectionLimit: 4,
+        });
+        if (!picked.canceled) assets = picked.assets;
       }
-      return;
     }
 
-    if (!asset) return;
+    if (!assets.length) return;
     setBusy(true);
     try {
       const form = new FormData();
-      form.append("photos", {
-        uri: asset.uri,
-        name: asset.fileName || `${kind}.jpg`,
-        type: asset.mimeType || "image/jpeg",
-      } as unknown as Blob);
+      for (const item of assets) {
+        await appendAssetToForm(form, item, kind);
+      }
       const { workOrder } = await api.uploadWorkPhotos(token, id, kind, form);
       setOrder(workOrder);
     } catch (err) {
@@ -156,6 +203,23 @@ export default function TechOrderDetailScreen() {
   }
 
   const address = workAddress(order);
+  const phone = clientPhone(order);
+  const clientName = personName(order.clientId);
+  const liveMs = activeEntry
+    ? Math.max(0, nowMs - new Date(activeEntry.startedAt).getTime())
+    : 0;
+  const totalWorked = Math.round(
+    (order.totalWorkedMinutes || 0) + (activeEntry ? liveMs / 60_000 : 0)
+  );
+  const estMins = order.estimatedDurationMinutes || 60;
+  const liveSec = Math.floor(liveMs / 1000);
+  const liveHms = [
+    Math.floor(liveSec / 3600),
+    Math.floor((liveSec % 3600) / 60),
+    liveSec % 60,
+  ]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
 
   return (
     <Screen title={order.title || "Orden de trabajo"}>
@@ -169,6 +233,10 @@ export default function TechOrderDetailScreen() {
           Cliente: {personName(order.clientId)}
         </Text>
         <Text className="mt-1 text-sm text-slate">{address || "Sin dirección"}</Text>
+        <Text className="mt-2 text-xs text-primary">
+          Tiempo trabajado: {totalWorked} min / Est. {estMins} min
+          {activeEntry ? ` · En curso (${liveHms})` : ""}
+        </Text>
         {coords ? (
           <Text className="mt-2 text-xs text-slate">GPS: {coords}</Text>
         ) : null}
@@ -203,6 +271,27 @@ export default function TechOrderDetailScreen() {
         </View>
       ) : null}
 
+      {phone ? (
+        <View className="mt-2 flex-row gap-2">
+          <View className="flex-1">
+            <Button
+              label="Llamar cliente"
+              variant="outline"
+              onPress={() => callPhone(phone)}
+            />
+          </View>
+          <View className="flex-1">
+            <Button
+              label='WhatsApp "En camino"'
+              variant="outline"
+              onPress={() =>
+                openWhatsAppEnCamino(phone, clientName, order.title)
+              }
+            />
+          </View>
+        </View>
+      ) : null}
+
       <View className="mt-4 flex-row gap-2">
         <View className="flex-1">
           <Button
@@ -224,11 +313,32 @@ export default function TechOrderDetailScreen() {
         </View>
       </View>
 
+      {order.status !== "COMPLETED" ? (
+        <View className="mt-2">
+          <Button
+            label={activeEntry ? "Pausar cronómetro" : "Reanudar cronómetro"}
+            variant="outline"
+            onPress={toggleTimer}
+            loading={busy}
+          />
+        </View>
+      ) : null}
+
       <View className="mt-4">
         <Card>
-          <Text className="mb-3 text-sm font-medium text-primary">
-            Evidencia fotográfica
-          </Text>
+          <View className="mb-3 flex-row items-center justify-between">
+            <Text className="text-sm font-medium text-primary">
+              Evidencia fotográfica
+            </Text>
+            <Pressable
+              onPress={() => setDataSaver((v) => !v)}
+              className="border border-border bg-ice px-2.5 py-1"
+            >
+              <Text className="text-[11px] font-medium text-primary">
+                Ahorro datos: {dataSaver ? "ON" : "OFF"}
+              </Text>
+            </Pressable>
+          </View>
           <View className="flex-row gap-2">
             <View className="flex-1">
               <Button

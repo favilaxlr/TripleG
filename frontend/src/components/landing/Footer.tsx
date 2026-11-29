@@ -66,10 +66,10 @@ export function Footer() {
             Lun – Sáb · 7:00 AM – 6:00 PM
           </p>
           <Link
-            href="/admin"
+            href="/login"
             className="mt-5 inline-flex items-center gap-1.5 border border-white/30 px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-white transition hover:border-white"
           >
-            Acceso Administrativo
+            Iniciar sesión
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>

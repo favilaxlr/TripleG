@@ -1,8 +1,14 @@
 import { Router } from "express";
 import * as quoteController from "../controllers/quoteController";
 import { authenticate, authorize, optionalAuth } from "../middleware/auth";
+import { validateBody } from "../middleware/validate";
 import { asyncHandler } from "../utils/asyncHandler";
 import { upload } from "../utils/upload";
+import {
+  convertQuoteSchema,
+  createQuoteSchema,
+  updateQuoteSchema,
+} from "../validations/schemas";
 
 const router = Router();
 
@@ -10,6 +16,7 @@ router.post(
   "/",
   optionalAuth,
   upload.array("images", 8),
+  validateBody(createQuoteSchema),
   asyncHandler(quoteController.createQuote)
 );
 
@@ -31,7 +38,15 @@ router.patch(
   "/:id",
   authenticate,
   authorize("ADMIN"),
+  validateBody(updateQuoteSchema),
   asyncHandler(quoteController.updateQuote)
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(quoteController.deleteQuote)
 );
 
 router.post(
@@ -46,6 +61,7 @@ router.post(
   "/:id/convert",
   authenticate,
   authorize("ADMIN"),
+  validateBody(convertQuoteSchema),
   asyncHandler(quoteController.convertQuoteToWorkOrder)
 );
 

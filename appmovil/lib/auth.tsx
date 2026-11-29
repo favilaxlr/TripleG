@@ -15,11 +15,21 @@ import type { User } from "./types";
 const TOKEN_KEY = "triple_g_mobile_token";
 const USER_KEY = "triple_g_mobile_user";
 
+type RegisterPayload = {
+  name: string;
+  email: string;
+  password: string;
+  address?: string;
+  phone?: string;
+};
+
 type AuthContextValue = {
   user: User | null;
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
+  register: (payload: RegisterPayload) => Promise<User>;
+  setUser: (nextUser: User) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -27,7 +37,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   // On web SPA, avoid a long blocked boot if storage/API is slow.
   const [loading, setLoading] = useState(true);
@@ -40,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ]);
 
       if (!storedToken) {
-        setUser(null);
+        setUserState(null);
         setToken(null);
         return;
       }
@@ -48,11 +58,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { user: me } = await api.me(storedToken);
         setToken(storedToken);
-        setUser(me);
+        setUserState(me);
         await AsyncStorage.setItem(USER_KEY, JSON.stringify(me));
       } catch {
         await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
-        setUser(null);
+        setUserState(null);
         setToken(null);
       }
     } finally {
@@ -85,20 +95,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.setItem(TOKEN_KEY, nextToken);
     await AsyncStorage.setItem(USER_KEY, JSON.stringify(nextUser));
     setToken(nextToken);
-    setUser(nextUser);
+    setUserState(nextUser);
     setLoading(false);
     return nextUser;
+  }, []);
+
+  const register = useCallback(async (payload: RegisterPayload) => {
+    const { token: nextToken, user: nextUser } = await api.register(payload);
+    await AsyncStorage.setItem(TOKEN_KEY, nextToken);
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    setToken(nextToken);
+    setUserState(nextUser);
+    setLoading(false);
+    return nextUser;
+  }, []);
+
+  const setUser = useCallback(async (nextUser: User) => {
+    await AsyncStorage.setItem(USER_KEY, JSON.stringify(nextUser));
+    setUserState(nextUser);
   }, []);
 
   const logout = useCallback(async () => {
     await AsyncStorage.multiRemove([TOKEN_KEY, USER_KEY]);
     setToken(null);
-    setUser(null);
+    setUserState(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, loading, login, logout, refresh }),
-    [user, token, loading, login, logout, refresh]
+    () => ({
+      user,
+      token,
+      loading,
+      login,
+      register,
+      setUser,
+      logout,
+      refresh,
+    }),
+    [user, token, loading, login, register, setUser, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

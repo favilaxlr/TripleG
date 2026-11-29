@@ -79,6 +79,13 @@ export async function login(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  if (user.isActive === false) {
+    res.status(403).json({
+      message: "Tu cuenta está desactivada. Contacta a un administrador.",
+    });
+    return;
+  }
+
   const token = signToken({
     sub: user._id.toString(),
     role: user.role,
@@ -90,6 +97,35 @@ export async function login(req: Request, res: Response): Promise<void> {
 
 export async function me(req: Request, res: Response): Promise<void> {
   const user = await User.findById(req.user!.id);
+  if (!user) {
+    res.status(404).json({ message: "User not found" });
+    return;
+  }
+  res.json({ user: publicUser(user) });
+}
+
+export async function updateProfile(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const { name, phone, address } = req.body;
+  const updates: Record<string, unknown> = {};
+
+  if (name !== undefined) {
+    const trimmed = String(name).trim();
+    if (!trimmed) {
+      res.status(400).json({ message: "name cannot be empty" });
+      return;
+    }
+    updates.name = trimmed;
+  }
+  if (phone !== undefined) updates.phone = String(phone).trim();
+  if (address !== undefined) updates.address = String(address).trim();
+
+  const user = await User.findByIdAndUpdate(req.user!.id, updates, {
+    returnDocument: "after",
+    runValidators: true,
+  });
   if (!user) {
     res.status(404).json({ message: "User not found" });
     return;
