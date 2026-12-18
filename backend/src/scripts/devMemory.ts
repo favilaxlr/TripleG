@@ -97,6 +97,12 @@ async function main() {
     console.log("Seed applied (admin/tech/client + 4 services)");
   }
 
+  const { upsertServicePrices } = await import("./seedServicePrices");
+  const prices = await upsertServicePrices();
+  console.log(
+    `Price list: ${prices.upserted} inserted, ${prices.matched} updated`
+  );
+
   const app = createApp();
   app.listen(env.port, () => {
     console.log(`Triple G API (memory) on http://localhost:${env.port}`);

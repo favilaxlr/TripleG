@@ -19,7 +19,7 @@ export async function dashboardStats(
   ] = await Promise.all([
     QuoteRequest.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     WorkOrder.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
-    Service.countDocuments({ isActive: true }),
+    Service.countDocuments({ priceList: true, active: true }),
     User.countDocuments({ role: "CLIENT" }),
     User.countDocuments({ role: "TECH" }),
     QuoteRequest.find().sort({ createdAt: -1 }).limit(5),

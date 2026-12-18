@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed": "tsx src/scripts/seed.ts",
+    "seed:prices": "tsx src/scripts/seedServicePrices.ts",
     "e2e": "tsx src/scripts/e2e.ts",
     "mongo:memory": "tsx src/scripts/memoryMongo.ts",
     "e2e:api": "tsx src/scripts/e2eApi.ts"

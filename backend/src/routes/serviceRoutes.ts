@@ -7,7 +7,7 @@ const router = Router();
 
 router.get(
   "/",
-  optionalAuth,
+  authenticate,
   asyncHandler(serviceController.listServices)
 );
 router.get(

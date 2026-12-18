@@ -129,10 +129,9 @@ async function main() {
   assert(health.status === 200 && health.body.ok === true, "health");
   log("GET /api/health");
 
-  const services = await api.get("/api/services");
-  assert(services.status === 200, "services status");
-  assert(services.body.services.length === 4, "4 services");
-  log("GET /api/services → 4");
+  const servicesAnon = await api.get("/api/services");
+  assert(servicesAnon.status === 401, "services require auth");
+  log("GET /api/services → 401 without token");
 
   const badLogin = await api
     .post("/api/auth/login")
@@ -146,6 +145,14 @@ async function main() {
   assert(adminLogin.body.user.role === "ADMIN", "admin role");
   const adminToken = adminLogin.body.token as string;
   log("POST /api/auth/login ADMIN");
+
+  const services = await api
+    .get("/api/services")
+    .set("Authorization", `Bearer ${adminToken}`);
+  assert(services.status === 200, "services status");
+  assert(Array.isArray(services.body.groups), "services grouped");
+  assert(services.body.groups.length === 5, "5 price categories");
+  log("GET /api/services → groups");
 
   const techLogin = await api
     .post("/api/auth/login")

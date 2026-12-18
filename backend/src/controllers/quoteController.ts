@@ -150,15 +150,6 @@ export const updateQuote = async (
     return;
   }
   res.json({ quote });
-};
-
-export async function deleteQuote(req: Request, res: Response): Promise<void> {
-  const quote = await QuoteRequest.findByIdAndDelete(req.params.id);
-  if (!quote) {
-    res.status(404).json({ message: "Quote not found" });
-    return;
-  }
-  res.json({ deleted: true, id: quote._id });
 }
 
 export async function addQuoteImages(
@@ -168,6 +159,15 @@ export async function addQuoteImages(
   const quote = await QuoteRequest.findById(req.params.id);
   if (!quote) {
     res.status(404).json({ message: "Quote not found" });
+    return;
+  }
+
+  if (
+    req.user?.role === "CLIENT" &&
+    quote.clientId?.toString() !== req.user.id &&
+    quote.clientEmail !== req.user.email
+  ) {
+    res.status(403).json({ message: "Insufficient permissions" });
     return;
   }
 
@@ -262,4 +262,36 @@ export async function convertQuoteToWorkOrder(
     .populate("quoteId");
 
   res.status(201).json({ workOrder: populated, quote });
+}
+
+const ASSIGNEE_NAMES = ["Salomon Garcia", "Marco Garcia"] as const;
+
+export async function listAssignees(_req: Request, res: Response): Promise<void> {
+  const users = await User.find({
+    role: { $in: ["ADMIN", "TECH"] },
+  }).select("name email");
+
+  const assignees = ASSIGNEE_NAMES.flatMap((label) => {
+    const found = users.find((user) => {
+      const name = user.name.trim().toLowerCase();
+      const email = user.email.trim().toLowerCase();
+      return (
+        name === label.toLowerCase() ||
+        email.startsWith(label.split(" ")[0].toLowerCase() + "@")
+      );
+    });
+    return found ? [{ _id: found._id.toString(), name: label }] : [];
+  });
+
+  res.json({ assignees });
+}
+
+export async function deleteQuote(req: Request, res: Response): Promise<void> {
+  const quote = await QuoteRequest.findByIdAndDelete(req.params.id);
+  if (!quote) {
+    res.status(404).json({ message: "Quote not found" });
+    return;
+  }
+  await WorkOrder.deleteMany({ quoteId: quote._id });
+  res.json({ ok: true });
 }

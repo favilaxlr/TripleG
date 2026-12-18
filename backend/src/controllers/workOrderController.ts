@@ -270,7 +270,7 @@ export async function createWorkOrder(
 
   if (effectiveTechId) {
     const tech = await User.findById(effectiveTechId);
-    if (!tech || tech.role !== "TECH") {
+    if (!tech || (tech.role !== "TECH" && tech.role !== "ADMIN")) {
       res.status(400).json({ message: "Invalid assignedTechId" });
       return;
     }
@@ -374,7 +374,7 @@ export async function updateWorkOrder(
     if (assignedTechId !== undefined) {
       if (assignedTechId) {
         const tech = await User.findById(assignedTechId);
-        if (!tech || tech.role !== "TECH") {
+        if (!tech || (tech.role !== "TECH" && tech.role !== "ADMIN")) {
           res.status(400).json({ message: "Invalid assignedTechId" });
           return;
         }

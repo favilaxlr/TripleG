@@ -28,6 +28,13 @@ router.get(
 );
 
 router.get(
+  "/assignees",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(quoteController.listAssignees)
+);
+
+router.get(
   "/:id",
   authenticate,
   authorize("ADMIN", "CLIENT"),
@@ -63,6 +70,13 @@ router.post(
   authorize("ADMIN"),
   validateBody(convertQuoteSchema),
   asyncHandler(quoteController.convertQuoteToWorkOrder)
+);
+
+router.delete(
+  "/:id",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(quoteController.deleteQuote)
 );
 
 export default router;

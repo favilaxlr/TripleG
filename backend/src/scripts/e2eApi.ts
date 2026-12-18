@@ -68,14 +68,18 @@ async function main() {
   const clientToken = String(clientLogin.data.token);
   log("POST /auth/login (CLIENT)");
 
-  const services = await req("GET", "/services");
+  const servicesAnon = await req("GET", "/services");
+  assert(servicesAnon.status === 401, "services should require auth");
+  log("GET /services → 401 without token");
+
+  const services = await req("GET", "/services", null, adminToken);
   assert(
     services.status === 200 &&
-      Array.isArray(services.data.services) &&
-      (services.data.services as unknown[]).length >= 4,
-    "services list empty"
+      Array.isArray(services.data.groups) &&
+      (services.data.groups as unknown[]).length === 5,
+    "services list failed"
   );
-  log("GET /services");
+  log("GET /services (ADMIN, grouped)");
 
   const form = new FormData();
   form.append("clientName", "E2E Tester");
