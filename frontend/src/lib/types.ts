@@ -112,6 +112,26 @@ export interface Service {
   isActive: boolean;
 }
 
+export const PRICE_CATEGORIES = [
+  "Heads",
+  "Valves",
+  "Pipes",
+  "Backflow",
+  "Controllers",
+] as const;
+
+export type PriceCategory = (typeof PRICE_CATEGORIES)[number];
+export type PriceUnit = "fixed" | "hour";
+
+export interface ServicePrice {
+  _id: string;
+  name: string;
+  category: PriceCategory;
+  priceCents: number;
+  unit: PriceUnit;
+  active: boolean;
+}
+
 export interface QuoteRequest {
   _id: string;
   clientName: string;

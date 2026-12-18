@@ -1,7 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
+import { FormEvent, useState } from "react";
+import { ApiError, api } from "@/lib/api";
+import { sandboxCardSchema, validateWithSchema } from "@/lib/validations";
 
 const plans = [
   {
@@ -46,7 +49,11 @@ const plans = [
   },
 ];
 
+type Plan = (typeof plans)[number];
+
 export function Plans() {
+  const [selected, setSelected] = useState<Plan | null>(null);
+
   return (
     <section id="planes" className="bg-ice py-24">
       <div className="mx-auto max-w-6xl px-6">
@@ -110,21 +117,202 @@ export function Plans() {
                 </ul>
               </div>
 
-              <a
-                href="#cotizar"
+              <button
+                type="button"
+                onClick={() => setSelected(plan)}
                 className={`mt-8 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium transition ${
                   plan.featured
                     ? "bg-accent text-white hover:bg-accent/90"
                     : "border border-border text-primary hover:border-primary"
                 }`}
               >
-                Solicitar plan
+                Pagar con tarjeta
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </button>
             </motion.article>
           ))}
         </div>
       </div>
+      {selected && (
+        <PlanCheckout plan={selected} onClose={() => setSelected(null)} />
+      )}
     </section>
+  );
+}
+
+function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+  const [paid, setPaid] = useState(false);
+  const [address, setAddress] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    const form = new FormData(event.currentTarget);
+    const holderName = String(form.get("holderName") || "");
+    const cardNumber = String(form.get("cardNumber") || "");
+    const expiry = String(form.get("expiry") || "");
+    const cvc = String(form.get("cvc") || "").replace(/\D/g, "");
+    const clientName = String(form.get("clientName") || "").trim();
+    const clientEmail = String(form.get("clientEmail") || "").trim();
+    const clientPhone = String(form.get("clientPhone") || "").trim();
+    const property = String(form.get("address") || "").trim();
+
+    const card = validateWithSchema(sandboxCardSchema, {
+      holderName,
+      cardNumber,
+      expiry,
+    });
+    if (!card.success) {
+      setError(card.firstError);
+      return;
+    }
+    if (cvc.length < 3 || cvc.length > 4) {
+      setError("Ingresa el código de seguridad de la tarjeta");
+      return;
+    }
+    if (!clientName || !clientEmail || !clientPhone || property.length < 5) {
+      setError("Completa tu nombre, correo, teléfono y dirección");
+      return;
+    }
+
+    const last4 = card.data.cardNumber.slice(-4);
+    const payload = new FormData();
+    payload.set("clientName", clientName);
+    payload.set("clientEmail", clientEmail);
+    payload.set("clientPhone", clientPhone);
+    payload.set("address", property);
+    payload.set("serviceType", "MAINTENANCE");
+    payload.set(
+      "description",
+      `Plan ${plan.name} ${plan.price}${plan.cadence}. Pago con tarjeta terminada en ${last4}. El personal debe visitar la propiedad para realizar el mantenimiento.`
+    );
+
+    setBusy(true);
+    try {
+      await api.createQuote(payload);
+      setAddress(property);
+      setPaid(true);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? "No se pudo registrar el pago. Intenta de nuevo."
+          : "No se pudo conectar con el servidor"
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-carbon/60 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="plan-pay-title"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto bg-white p-6"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+              Pago con tarjeta
+            </p>
+            <h3 id="plan-pay-title" className="mt-1 text-xl font-semibold text-primary">
+              Plan {plan.name}
+            </h3>
+            <p className="mt-1 text-sm text-slate">
+              {plan.price}
+              {plan.cadence}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-slate">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {paid ? (
+          <p className="mt-6 border border-primary/20 bg-ice px-4 py-4 text-sm leading-relaxed text-primary">
+            Pago recibido. Nuestro personal visitará tu propiedad
+            {address ? ` en ${address}` : ""} para realizar el trabajo.
+          </p>
+        ) : (
+          <form onSubmit={onSubmit} className="mt-6 space-y-3" autoComplete="on">
+            <CheckoutField label="Nombre" name="clientName" autoComplete="name" required />
+            <CheckoutField label="Correo" name="clientEmail" type="email" autoComplete="email" required />
+            <CheckoutField label="Teléfono" name="clientPhone" autoComplete="tel" required />
+            <CheckoutField label="Dirección del trabajo" name="address" autoComplete="street-address" required />
+            <CheckoutField label="Nombre en la tarjeta" name="holderName" autoComplete="cc-name" required />
+            <CheckoutField
+              label="Número de tarjeta"
+              name="cardNumber"
+              inputMode="numeric"
+              autoComplete="cc-number"
+              placeholder="4242 4242 4242 4242"
+              required
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <CheckoutField
+                label="Vencimiento"
+                name="expiry"
+                inputMode="numeric"
+                autoComplete="cc-exp"
+                placeholder="12/28"
+                required
+              />
+              <CheckoutField
+                label="CVC"
+                name="cvc"
+                inputMode="numeric"
+                autoComplete="cc-csc"
+                placeholder="123"
+                required
+              />
+            </div>
+            {error && <p className="text-sm text-red-700">{error}</p>}
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full bg-accent px-5 py-3 text-sm font-medium text-white disabled:opacity-60"
+            >
+              {busy ? "Procesando pago…" : `Pagar ${plan.price}`}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CheckoutField({
+  label,
+  name,
+  type = "text",
+  required,
+  autoComplete,
+  placeholder,
+  inputMode,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  autoComplete?: string;
+  placeholder?: string;
+  inputMode?: "numeric" | "text";
+}) {
+  return (
+    <label className="block text-sm text-slate">
+      {label}
+      <input
+        name={name}
+        type={type}
+        required={required}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        inputMode={inputMode}
+        className="mt-1.5 w-full border border-border px-3 py-2.5 text-sm text-carbon outline-none focus:border-primary"
+      />
+    </label>
   );
 }

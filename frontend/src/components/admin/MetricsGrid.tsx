@@ -6,6 +6,7 @@ import {
   HardHat,
   Wrench,
 } from "lucide-react";
+import Link from "next/link";
 import type { DashboardStats } from "@/lib/types";
 
 export function MetricsGrid({ stats }: { stats: DashboardStats }) {
@@ -14,7 +15,13 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
   const woPending = stats.workOrdersByStatus.PENDING || 0;
   const woProgress = stats.workOrdersByStatus.IN_PROGRESS || 0;
 
-  const items = [
+  const items: {
+    label: string;
+    value: number;
+    icon: typeof FileText;
+    highlight?: boolean;
+    href?: string;
+  }[] = [
     {
       label: "Cotizaciones nuevas",
       value: quotesNew,
@@ -41,6 +48,7 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
       label: "Servicios activos",
       value: stats.activeServices,
       icon: ClipboardList,
+      href: "/admin/servicios",
     },
     {
       label: "Técnicos activos",
@@ -53,11 +61,8 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => {
         const Icon = item.icon;
-        return (
-          <div
-            key={item.label}
-            className="relative overflow-hidden border border-border bg-white p-5 transition-colors hover:border-primary/50"
-          >
+        const card = (
+          <div className="relative overflow-hidden border border-border bg-white p-5 transition-colors hover:border-primary/50">
             <div
               className={`absolute inset-x-0 top-0 h-0.5 ${
                 item.highlight ? "bg-accent" : "bg-transparent"
@@ -77,6 +82,13 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
               </div>
             </div>
           </div>
+        );
+        return item.href ? (
+          <Link key={item.label} href={item.href} className="block">
+            {card}
+          </Link>
+        ) : (
+          <div key={item.label}>{card}</div>
         );
       })}
     </div>

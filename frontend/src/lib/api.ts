@@ -11,6 +11,7 @@ import type {
   QuoteRequest,
   SavedPaymentMethod,
   Service,
+  ServicePrice,
   SetupIntentResponse,
   SignatureMethod,
   TimeSummary,
@@ -155,6 +156,26 @@ export const api = {
 
   listServices() {
     return request<{ services: Service[] }>("/services");
+  },
+
+  listServicePrices(token: string) {
+    return request<{ services: ServicePrice[] }>(
+      "/services?all=true",
+      {},
+      token
+    );
+  },
+
+  updateServicePrice(
+    token: string,
+    id: string,
+    body: { priceCents?: number; active?: boolean }
+  ) {
+    return request<{ service: ServicePrice }>(
+      `/services/${id}`,
+      { method: "PATCH", body: JSON.stringify(body) },
+      token
+    );
   },
 
   createQuote(payload: FormData, token?: string | null) {
