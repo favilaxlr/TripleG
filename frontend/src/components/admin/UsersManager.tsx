@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 
 const roleLabels: Record<UserRole, string> = {
   ADMIN: "Administrador",
-  TECH: "Técnico / Cuadrilla",
+  TECH: "Técnico",
   CLIENT: "Cliente",
 };
 
@@ -261,7 +261,7 @@ export function UsersManager({
         {[
           { label: "Total usuarios", value: kpis.total },
           { label: "Clientes", value: kpis.clients },
-          { label: "Técnicos / Cuadrilla", value: kpis.techs },
+          { label: "Técnicos", value: kpis.techs },
           {
             label: "Cuentas activas",
             value: `${kpis.active} / ${kpis.total}`,
@@ -547,7 +547,7 @@ export function UsersManager({
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 >
                   <option value="CLIENT">Cliente</option>
-                  <option value="TECH">Técnico / Cuadrilla</option>
+                  <option value="TECH">Técnico</option>
                   <option value="ADMIN">Administrador</option>
                 </select>
               </div>

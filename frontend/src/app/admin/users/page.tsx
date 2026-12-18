@@ -38,7 +38,7 @@ export default function AdminUsersPage() {
           Administración de Accesos
         </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-primary">
-          Usuarios y Cuadrillas
+          Usuarios
         </h1>
         <p className="mt-1.5 text-sm text-slate">
           Administra cuentas de clientes, técnicos de campo y administradores
