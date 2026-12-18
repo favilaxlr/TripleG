@@ -18,7 +18,7 @@ import {
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { api, dateInputToIso, mediaUrl } from "@/lib/api";
-import type { Crew, Proposal, ProposalStatus, QuoteRequest } from "@/lib/types";
+import type { Proposal, ProposalStatus, QuoteRequest } from "@/lib/types";
 import {
   createProposalSchema,
   validateWithSchema,
@@ -26,7 +26,7 @@ import {
 } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
-type Tech = { _id: string; name: string; email: string };
+type Assignee = { _id: string; name: string };
 
 interface DraftItem {
   description: string;
@@ -66,15 +66,13 @@ export function ProposalsManager({
   proposals,
   quotes,
   techs,
-  crews = [],
   token,
   prefillQuoteId,
   onChanged,
 }: {
   proposals: Proposal[];
   quotes: QuoteRequest[];
-  techs: Tech[];
-  crews?: Crew[];
+  techs: Assignee[];
   token: string;
   prefillQuoteId?: string | null;
   onChanged: () => void;
@@ -112,7 +110,7 @@ export function ProposalsManager({
   // Convert-to-OT inline panel
   const [openConvertId, setOpenConvertId] = useState<string | null>(null);
   const [convertDrafts, setConvertDrafts] = useState<
-    Record<string, { techId: string; crewId: string; date: string }>
+    Record<string, { techId: string; date: string }>
   >({});
 
   // Prefill builder when selecting or arriving with a quoteId
@@ -363,7 +361,6 @@ export function ProposalsManager({
     return (
       convertDrafts[id] || {
         techId: techs[0]?._id || "",
-        crewId: "",
         date: new Date().toISOString().slice(0, 10),
       }
     );
@@ -376,7 +373,6 @@ export function ProposalsManager({
     try {
       await api.convertProposal(token, id, {
         assignedTechId: draft.techId || undefined,
-        assignedCrewId: draft.crewId || undefined,
         scheduledDate: draft.date ? dateInputToIso(draft.date) : undefined,
       });
       setOpenConvertId(null);
@@ -414,7 +410,7 @@ export function ProposalsManager({
             3
           </span>
           <span>
-            <strong>Programas la OT</strong> asignando cuadrilla/técnico
+            <strong>Programas la orden de trabajo</strong>
           </span>
         </div>
       </div>
@@ -927,27 +923,11 @@ export function ProposalsManager({
               {isOpenConvert && !p.workOrderId && (
                 <div className="border-t border-border bg-ice px-5 py-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                    Convertir contrato firmado en Orden de Trabajo (Cuadrilla / Técnico)
+                    Convertir contrato firmado en orden de trabajo
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-4">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     <select
-                      value={cDraft.crewId}
-                      onChange={(e) =>
-                        setConvertDrafts((prev) => ({
-                          ...prev,
-                          [p._id]: { ...cDraft, crewId: e.target.value },
-                        }))
-                      }
-                      className="border border-border bg-white px-3 py-2 text-sm"
-                    >
-                      <option value="">Sin cuadrilla</option>
-                      {crews.map((c) => (
-                        <option key={c._id} value={c._id}>
-                          {c.name} ({c.todayOrdersCount} OT hoy)
-                        </option>
-                      ))}
-                    </select>
-                    <select
+                      aria-label="Asignar"
                       value={cDraft.techId}
                       onChange={(e) =>
                         setConvertDrafts((prev) => ({
@@ -957,7 +937,6 @@ export function ProposalsManager({
                       }
                       className="border border-border bg-white px-3 py-2 text-sm"
                     >
-                      <option value="">Sin técnico aún</option>
                       {techs.map((t) => (
                         <option key={t._id} value={t._id}>
                           {t.name}

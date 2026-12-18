@@ -5,7 +5,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { ProposalsManager } from "@/components/admin/ProposalsManager";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import type { Crew, Proposal, QuoteRequest } from "@/lib/types";
+import type { Proposal, QuoteRequest } from "@/lib/types";
 
 function AdminProposalsInner() {
   const searchParams = useSearchParams();
@@ -13,10 +13,7 @@ function AdminProposalsInner() {
 
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
-  const [techs, setTechs] = useState<
-    Array<{ _id: string; name: string; email: string }>
-  >([]);
-  const [crews, setCrews] = useState<Crew[]>([]);
+  const [techs, setTechs] = useState<Array<{ _id: string; name: string }>>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,16 +24,14 @@ function AdminProposalsInner() {
     if (!t) return;
     setLoading(true);
     try {
-      const [pRes, qRes, techRes, crewRes] = await Promise.all([
+      const [pRes, qRes, assigneeRes] = await Promise.all([
         api.listProposals(t),
         api.listQuotes(t),
-        api.listTechs(t),
-        api.listCrews(t, { status: "active" }).catch(() => ({ crews: [] as Crew[] })),
+        api.listAssignees(t),
       ]);
       setProposals(pRes.proposals);
       setQuotes(qRes.quotes);
-      setTechs(techRes.techs);
-      setCrews(crewRes.crews);
+      setTechs(assigneeRes.assignees);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error cargando propuestas");
@@ -79,7 +74,6 @@ function AdminProposalsInner() {
           proposals={proposals}
           quotes={quotes}
           techs={techs}
-          crews={crews}
           token={token}
           prefillQuoteId={quoteId}
           onChanged={load}

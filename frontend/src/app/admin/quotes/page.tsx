@@ -4,14 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { QuotesTable } from "@/components/admin/QuotesTable";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/auth";
-import type { Crew, QuoteRequest } from "@/lib/types";
+import type { QuoteRequest } from "@/lib/types";
 
-type Tech = { _id: string; name: string; email: string };
+type Assignee = { _id: string; name: string };
 
 export default function AdminQuotesPage() {
   const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
-  const [techs, setTechs] = useState<Tech[]>([]);
-  const [crews, setCrews] = useState<Crew[]>([]);
+  const [assignees, setAssignees] = useState<Assignee[]>([]);
   const [error, setError] = useState<string | null>(null);
   const token = getToken() || "";
 
@@ -19,14 +18,12 @@ export default function AdminQuotesPage() {
     const t = getToken();
     if (!t) return;
     try {
-      const [q, techRes, crewRes] = await Promise.all([
+      const [q, assigneeRes] = await Promise.all([
         api.listQuotes(t),
-        api.listTechs(t),
-        api.listCrews(t, { status: "active" }).catch(() => ({ crews: [] as Crew[] })),
+        api.listAssignees(t),
       ]);
       setQuotes(q.quotes);
-      setTechs(techRes.techs);
-      setCrews(crewRes.crews);
+      setAssignees(assigneeRes.assignees);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al cargar");
@@ -51,8 +48,7 @@ export default function AdminQuotesPage() {
       {error && <p className="text-sm text-red-700">{error}</p>}
       <QuotesTable
         quotes={quotes}
-        techs={techs}
-        crews={crews}
+        techs={assignees}
         token={token}
         onChanged={load}
       />

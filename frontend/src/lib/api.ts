@@ -293,6 +293,14 @@ export const api = {
     );
   },
 
+  listAssignees(token: string) {
+    return request<{ assignees: Array<{ _id: string; name: string }> }>(
+      "/quotes/assignees",
+      {},
+      token
+    );
+  },
+
   listTechs(token: string) {
     return request<{
       techs: Array<{

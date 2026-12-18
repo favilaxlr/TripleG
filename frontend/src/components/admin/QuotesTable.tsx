@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { api, dateInputToIso, mediaUrl } from "@/lib/api";
-import type { Crew, QuoteRequest, QuoteStatus, ServiceCategory } from "@/lib/types";
+import type { QuoteRequest, QuoteStatus, ServiceCategory } from "@/lib/types";
 import {
   adminQuoteSchema,
   convertQuoteSchema,
@@ -39,18 +39,16 @@ const statusBadge: Record<QuoteStatus, string> = {
   APPROVED: "border-primary/30 bg-primary/10 text-primary",
 };
 
-type Tech = { _id: string; name: string; email: string };
+type Assignee = { _id: string; name: string };
 
 export function QuotesTable({
   quotes,
   techs,
-  crews = [],
   token,
   onChanged,
 }: {
   quotes: QuoteRequest[];
-  techs: Tech[];
-  crews?: Crew[];
+  techs: Assignee[];
   token: string;
   onChanged: () => void;
 }) {
@@ -63,7 +61,7 @@ export function QuotesTable({
   const [drafts, setDrafts] = useState<
     Record<
       string,
-      { techId: string; crewId: string; date: string; price: string }
+      { techId: string; date: string; price: string }
     >
   >({});
 
@@ -239,7 +237,6 @@ export function QuotesTable({
     return (
       drafts[id] || {
         techId: techs[0]?._id || "",
-        crewId: "",
         date: new Date().toISOString().slice(0, 10),
         price: "",
       }
@@ -272,7 +269,6 @@ export function QuotesTable({
     try {
       await api.convertQuote(token, id, {
         assignedTechId: check.data.techId || undefined,
-        assignedCrewId: draft.crewId || undefined,
         scheduledDate: check.data.date
           ? dateInputToIso(check.data.date)
           : undefined,
@@ -489,27 +485,11 @@ export function QuotesTable({
               {isOpen && quote.status !== "APPROVED" && (
                 <div className="border-t border-border bg-ice px-5 py-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                    Programar orden de trabajo y asignar cuadrilla / técnico
+                    Programar orden de trabajo
                   </p>
-                  <div className="grid gap-3 sm:grid-cols-5">
+                  <div className="grid gap-3 sm:grid-cols-4">
                     <select
-                      className="border border-border bg-white px-3 py-2 text-sm"
-                      value={draft.crewId}
-                      onChange={(e) =>
-                        setDrafts((prev) => ({
-                          ...prev,
-                          [quote._id]: { ...draft, crewId: e.target.value },
-                        }))
-                      }
-                    >
-                      <option value="">Sin cuadrilla</option>
-                      {crews.map((c) => (
-                        <option key={c._id} value={c._id}>
-                          {c.name} ({c.todayOrdersCount} OT hoy)
-                        </option>
-                      ))}
-                    </select>
-                    <select
+                      aria-label="Asignar"
                       className="border border-border bg-white px-3 py-2 text-sm"
                       value={draft.techId}
                       onChange={(e) =>
@@ -519,7 +499,6 @@ export function QuotesTable({
                         }))
                       }
                     >
-                      <option value="">Sin técnico</option>
                       {techs.map((t) => (
                         <option key={t._id} value={t._id}>
                           {t.name}

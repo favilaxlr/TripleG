@@ -264,7 +264,7 @@ export async function convertQuoteToWorkOrder(
   res.status(201).json({ workOrder: populated, quote });
 }
 
-const ASSIGNEE_NAMES = ["Salomon Garcia", "Marco Garcia"] as const;
+const ASSIGNEE_NAMES = ["Marco Garcia", "Salomon Garcia"] as const;
 
 export async function listAssignees(_req: Request, res: Response): Promise<void> {
   const users = await User.find({
