@@ -39,7 +39,7 @@ function AdminScheduleInner() {
       setTimeSummary(summaryRes.summary);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar agenda");
+      setError(err instanceof Error ? err.message : "Could not load schedule");
     }
   }, []);
 
@@ -51,14 +51,14 @@ function AdminScheduleInner() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Control operativo
+          Operations control
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-primary">
-          Calendario, Agenda y Control de Tiempos
+          Calendar, Schedule, and Time Tracking
         </h1>
         <p className="mt-1 text-sm text-slate">
-          Programa horarios de visita, asigna cuadrillas, controla cronómetros
-          de ejecución y compara horas estimadas vs. reales.
+          Schedule visit times, assign crews, track job timers,
+          and compare estimated vs. actual hours.
         </p>
       </div>
       {error && (
@@ -85,7 +85,7 @@ export default function AdminSchedulePage() {
     <Suspense
       fallback={
         <div className="border border-border bg-white p-8 text-sm text-slate">
-          Cargando agenda operativa…
+          Loading operations schedule…
         </div>
       }
     >

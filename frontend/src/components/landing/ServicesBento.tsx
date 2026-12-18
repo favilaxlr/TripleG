@@ -6,37 +6,37 @@ import { ArrowRight, Droplets, Leaf, Scissors, SunMedium } from "lucide-react";
 const services = [
   {
     code: "01",
-    title: "Riego Inteligente",
-    tag: "Hidráulica",
-    copy: "Controladores Wi‑Fi, zonas programables y sensores de lluvia y humedad que optimizan cada litro de agua.",
-    bullets: ["Diseño por zonas", "Detección de fugas", "Control móvil"],
+    title: "Smart Irrigation",
+    tag: "Hydraulics",
+    copy: "Wi-Fi controllers, programmable zones, and rain and moisture sensors that make every gallon count.",
+    bullets: ["Zone design", "Leak detection", "Mobile control"],
     icon: Droplets,
     className: "md:col-span-2 md:row-span-2 min-h-[300px]",
   },
   {
     code: "02",
-    title: "Paisajismo",
-    tag: "Diseño exterior",
-    copy: "Arquitectura vegetal, nivelación y hardscape con lectura geométrica limpia y materiales de alto desempeño.",
-    bullets: ["Diseño 2D/3D", "Selección vegetal nativa"],
+    title: "Landscaping",
+    tag: "Outdoor design",
+    copy: "Planting design, grading, and hardscape with a clean geometric look and high-performance materials.",
+    bullets: ["2D/3D design", "Native plant selection"],
     icon: Leaf,
     className: "md:col-span-2 min-h-[210px]",
   },
   {
     code: "03",
-    title: "Mantenimiento / Poda",
-    tag: "Recurrente",
-    copy: "Planes programados con reporte fotográfico Antes y Después en cada visita.",
-    bullets: ["Visitas mensuales"],
+    title: "Maintenance / Pruning",
+    tag: "Recurring",
+    copy: "Scheduled plans with a before-and-after photo report on every visit.",
+    bullets: ["Monthly visits"],
     icon: Scissors,
     className: "md:col-span-1 min-h-[210px]",
   },
   {
     code: "04",
-    title: "Iluminación",
+    title: "Lighting",
     tag: "LED 12V",
-    copy: "Iluminación arquitectónica de bajo voltaje para fachadas, senderos y acentos.",
-    bullets: ["Escenas nocturnas"],
+    copy: "Low-voltage architectural lighting for facades, paths, and accents.",
+    bullets: ["Night scenes"],
     icon: SunMedium,
     className: "md:col-span-1 min-h-[210px]",
   },
@@ -49,15 +49,15 @@ export function ServicesBento() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-              Capacidades
+              Capabilities
             </p>
             <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-              Cuatro disciplinas. Una operación integrada.
+              Four disciplines. One integrated operation.
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-slate">
-            Del diseño hidráulico al mantenimiento continuo, cada módulo trabaja
-            con los mismos estándares de ingeniería y trazabilidad.
+            From hydraulic design to ongoing maintenance, every module follows
+            the same engineering and traceability standards.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export function ServicesBento() {
                     href="#cotizar"
                     className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-primary transition group-hover:text-accent"
                   >
-                    Cotizar
+                    Quote
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </div>

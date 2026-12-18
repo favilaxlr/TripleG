@@ -16,9 +16,9 @@ import {
 import type { WorkOrder, WorkOrderStatus } from "@/lib/types";
 
 const statusLabel: Record<WorkOrderStatus, string> = {
-  PENDING: "Pendiente",
-  IN_PROGRESS: "En curso",
-  COMPLETED: "Completada",
+  PENDING: "Pending",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
 };
 
 const statusColors: Record<
@@ -31,15 +31,15 @@ const statusColors: Record<
 };
 
 function formatTimeRange(wo: WorkOrder): string {
-  if (!wo.scheduledDate) return "Sin horario";
+  if (!wo.scheduledDate) return "No schedule";
   const start = new Date(wo.scheduledDate);
   const mins = wo.estimatedDurationMinutes || 60;
   const end = wo.scheduledEndDate
     ? new Date(wo.scheduledEndDate)
     : new Date(start.getTime() + mins * 60_000);
   const fmt = (d: Date) =>
-    d.toLocaleTimeString("es-US", { hour: "2-digit", minute: "2-digit" });
-  const datePart = start.toLocaleDateString("es-US", {
+    d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  const datePart = start.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
   });
@@ -65,7 +65,7 @@ export default function TechHomeScreen() {
       setOrders(workOrders);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar órdenes");
+      setError(err instanceof Error ? err.message : "Could not load work orders");
     }
   }, [token, showAll]);
 
@@ -96,7 +96,7 @@ export default function TechHomeScreen() {
       router.push(`/(tech)/order/${wo._id}`);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo iniciar el trabajo"
+        err instanceof Error ? err.message : "Could not start the job"
       );
     } finally {
       setBusyId(null);
@@ -105,8 +105,8 @@ export default function TechHomeScreen() {
 
   return (
     <Screen
-      title={`Cuadrilla · ${user?.name?.split(" ")[0] || "TECH"}`}
-      subtitle="Control de órdenes, rutas y tiempos en campo."
+      title={`Crew · ${user?.name?.split(" ")[0] || "TECH"}`}
+      subtitle="Track work orders, routes, and field time."
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -131,7 +131,7 @@ export default function TechHomeScreen() {
             className="text-center text-xs font-semibold uppercase tracking-[1px]"
             style={{ color: !showAll ? colors.white : colors.slate }}
           >
-            Hoy
+            Today
           </Text>
         </Pressable>
         <Pressable
@@ -145,7 +145,7 @@ export default function TechHomeScreen() {
             className="text-center text-xs font-semibold uppercase tracking-[1px]"
             style={{ color: showAll ? colors.white : colors.slate }}
           >
-            Todas
+            All
           </Text>
         </Pressable>
       </View>
@@ -154,7 +154,7 @@ export default function TechHomeScreen() {
       <View className="mb-4 flex-row gap-2">
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            Pendientes
+            Pending
           </Text>
           <Text className="mt-1 text-xl font-semibold text-primary">
             {counts.pending}
@@ -162,7 +162,7 @@ export default function TechHomeScreen() {
         </View>
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            En curso
+            In progress
           </Text>
           <Text className="mt-1 text-xl font-semibold text-accent">
             {counts.inProgress}
@@ -170,7 +170,7 @@ export default function TechHomeScreen() {
         </View>
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            Listas
+            Done
           </Text>
           <Text className="mt-1 text-xl font-semibold text-primary">
             {counts.completed}
@@ -188,29 +188,29 @@ export default function TechHomeScreen() {
         <Card>
           <Text className="text-base font-semibold text-primary">
             {showAll
-              ? "Sin órdenes asignadas todavía"
-              : "No tienes órdenes programadas para hoy"}
+              ? "No work orders assigned yet"
+              : "You have no work orders scheduled for today"}
           </Text>
           <Text className="mt-1.5 text-sm leading-5 text-slate">
             {showAll
-              ? "Cuando administración te asigne una visita aparecerá aquí automáticamente."
-              : "Puedes revisar el resto de tus citas o preparar una propuesta para un cliente en sitio."}
+              ? "When admin assigns you a visit, it will appear here automatically."
+              : "You can review the rest of your appointments or prepare an on-site proposal for a client."}
           </Text>
           <View className="mt-4 gap-2">
             {!showAll ? (
               <Button
-                label="Ver todas las órdenes"
+                label="View all work orders"
                 variant="primary"
                 onPress={() => setShowAll(true)}
               />
             ) : null}
             <Button
-              label="Abrir agenda semanal"
+              label="Open weekly schedule"
               variant="outline"
               onPress={() => router.push("./schedule")}
             />
             <Button
-              label="Crear propuesta en sitio"
+              label="Create on-site proposal"
               variant="accent"
               onPress={() => router.push("./proposals")}
             />
@@ -256,31 +256,31 @@ export default function TechHomeScreen() {
 
                     {timerActive ? (
                       <Text className="text-[11px] font-semibold text-accent">
-                        ● Cronómetro activo
+                        ● Timer running
                       </Text>
                     ) : wo.totalWorkedMinutes ? (
                       <Text className="text-[11px] text-slate">
-                        Trabajado: {Math.round(wo.totalWorkedMinutes)} min
+                        Worked: {Math.round(wo.totalWorkedMinutes)} min
                       </Text>
                     ) : null}
                   </View>
 
                   <Text className="mt-2.5 text-base font-semibold text-primary">
-                    {wo.title || "Orden de trabajo"}
+                    {wo.title || "Work order"}
                   </Text>
                   <Text className="mt-1 text-xs font-medium text-accent">
                     {formatTimeRange(wo)}
                   </Text>
                   {crewName(wo) ? (
                     <Text className="mt-1 text-xs font-semibold text-primary">
-                      Cuadrilla: {crewName(wo)}
+                      Crew: {crewName(wo)}
                     </Text>
                   ) : null}
                   <Text className="mt-1.5 text-sm text-carbon">
-                    Cliente: {client}
+                    Client: {client}
                   </Text>
                   <Text className="mt-0.5 text-xs text-slate">
-                    {address || "Sin dirección registrada"}
+                    {address || "No address on file"}
                   </Text>
                 </Pressable>
 
@@ -313,7 +313,7 @@ export default function TechHomeScreen() {
                         className="border border-border bg-ice px-3 py-2"
                       >
                         <Text className="text-xs font-medium text-primary">
-                          Llamar
+                          Call
                         </Text>
                       </Pressable>
                       <Pressable
@@ -336,7 +336,7 @@ export default function TechHomeScreen() {
                     <>
                       <View className="flex-1">
                         <Button
-                          label="Iniciar trabajo"
+                          label="Start job"
                           variant="accent"
                           loading={busyId === wo._id}
                           onPress={() => quickStart(wo)}
@@ -344,7 +344,7 @@ export default function TechHomeScreen() {
                       </View>
                       <View className="flex-1">
                         <Button
-                          label="Ver detalle"
+                          label="View details"
                           variant="outline"
                           onPress={() =>
                             router.push(`/(tech)/order/${wo._id}`)
@@ -357,8 +357,8 @@ export default function TechHomeScreen() {
                       <Button
                         label={
                           wo.status === "IN_PROGRESS"
-                            ? "Continuar / Evidencias"
-                            : "Ver resumen"
+                            ? "Continue / Evidence"
+                            : "View summary"
                         }
                         variant={
                           wo.status === "IN_PROGRESS" ? "accent" : "outline"

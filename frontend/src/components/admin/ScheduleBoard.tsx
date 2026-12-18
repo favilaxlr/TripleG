@@ -45,18 +45,18 @@ const statusBadge: Record<WorkOrderStatus, string> = {
 };
 
 const statusLabel: Record<WorkOrderStatus, string> = {
-  PENDING: "Pendiente",
-  IN_PROGRESS: "En curso",
-  COMPLETED: "Completado",
+  PENDING: "Pending",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
 };
 
 const DURATION_OPTIONS = [30, 45, 60, 90, 120, 180, 240, 360];
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function personName(
   value: WorkOrder["assignedTechId"] | WorkOrder["clientId"]
 ): string {
-  if (!value) return "Sin asignar";
+  if (!value) return "Unassigned";
   if (typeof value === "string") return value;
   return value.name;
 }
@@ -97,14 +97,14 @@ function localTimeValue(iso?: string): string {
 }
 
 function formatTimeRange(wo: WorkOrder): string {
-  if (!wo.scheduledDate) return "Sin hora";
+  if (!wo.scheduledDate) return "No time";
   const start = new Date(wo.scheduledDate);
   const mins = wo.estimatedDurationMinutes || 60;
   const end = wo.scheduledEndDate
     ? new Date(wo.scheduledEndDate)
     : new Date(start.getTime() + mins * 60_000);
   const fmt = (d: Date) =>
-    d.toLocaleTimeString("es-US", { hour: "2-digit", minute: "2-digit" });
+    d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
   return `${fmt(start)} – ${fmt(end)}`;
 }
 
@@ -221,7 +221,7 @@ export function ScheduleBoard({
     for (const wo of filtered) {
       const key = wo.scheduledDate
         ? localDateKey(new Date(wo.scheduledDate))
-        : "Sin fecha";
+        : "No date";
       const list = map.get(key) || [];
       list.push(wo);
       map.set(key, list);
@@ -272,8 +272,8 @@ export function ScheduleBoard({
 
   const groupedList = useMemo(() => {
     return [...byDayKey.entries()].sort(([a], [b]) => {
-      if (a === "Sin fecha") return 1;
-      if (b === "Sin fecha") return -1;
+      if (a === "No date") return 1;
+      if (b === "No date") return -1;
       return a.localeCompare(b);
     });
   }, [byDayKey]);
@@ -313,7 +313,7 @@ export function ScheduleBoard({
       setSavedId(id);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar");
+      setError(err instanceof Error ? err.message : "Could not update");
     } finally {
       setBusyId(null);
     }
@@ -330,14 +330,14 @@ export function ScheduleBoard({
       }
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error con el cronómetro");
+      setError(err instanceof Error ? err.message : "Timer error");
     } finally {
       setBusyId(null);
     }
   }
 
   function openCreateForDay(dayKey?: string) {
-    if (dayKey && dayKey !== "Sin fecha") setNewDate(dayKey);
+    if (dayKey && dayKey !== "No date") setNewDate(dayKey);
     if (!newClientId && clients[0]) {
       setNewClientId(clients[0]._id);
       setNewAddress(clients[0].address || "");
@@ -382,7 +382,7 @@ export function ScheduleBoard({
       setSelectedDayKey(check.data.date);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo agendar");
+      setError(err instanceof Error ? err.message : "Could not schedule");
     } finally {
       setCreating(false);
     }
@@ -422,7 +422,7 @@ export function ScheduleBoard({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold text-primary">
-              {wo.title || "Orden de trabajo"}
+              {wo.title || "Work order"}
             </p>
             <span
               className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${statusBadge[wo.status]}`}
@@ -438,13 +438,13 @@ export function ScheduleBoard({
             {hasOverlap && (
               <span className="inline-flex items-center gap-1 border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
                 <AlertTriangle className="h-3 w-3" />
-                Empalme de horario
+                Schedule overlap
               </span>
             )}
             {savedId === wo._id && (
               <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
                 <Check className="h-3.5 w-3.5" />
-                Guardado
+                Saved
               </span>
             )}
           </div>
@@ -460,7 +460,7 @@ export function ScheduleBoard({
             </span>
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-accent" />
-              {wo.address || "Sin dirección"}
+              {wo.address || "No address"}
             </span>
           </div>
 
@@ -468,7 +468,7 @@ export function ScheduleBoard({
           <div className="max-w-md pt-1">
             <div className="mb-1 flex items-center justify-between text-[11px] text-slate">
               <span>
-                Tiempo trabajado:{" "}
+                Time worked:{" "}
                 <strong className="text-primary">
                   {formatMinutes(accumulatedMins)}
                 </strong>{" "}
@@ -505,12 +505,12 @@ export function ScheduleBoard({
                   {running ? (
                     <>
                       <Pause className="h-3.5 w-3.5" />
-                      Pausar tiempo
+                      Pause timer
                     </>
                   ) : (
                     <>
                       <Play className="h-3.5 w-3.5" />
-                      Iniciar tiempo
+                      Start timer
                     </>
                   )}
                 </button>
@@ -524,7 +524,7 @@ export function ScheduleBoard({
                   className="inline-flex items-center gap-1.5 border border-accent/50 bg-accent/10 px-3 py-1.5 text-xs font-medium text-primary transition hover:bg-accent hover:text-white disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Finalizar trabajo
+                  Finish job
                 </button>
               </>
             )}
@@ -534,7 +534,7 @@ export function ScheduleBoard({
         {/* Scheduling controls */}
         <div className="grid gap-2 sm:grid-cols-2">
           <select
-            aria-label="Técnico asignado"
+            aria-label="Assigned technician"
             className="border border-border bg-ice px-3 py-2 text-xs text-carbon outline-none focus:border-primary focus:bg-white sm:col-span-2"
             value={techId}
             disabled={busyId === wo._id}
@@ -542,7 +542,7 @@ export function ScheduleBoard({
               updateOrder(wo._id, { assignedTechId: e.target.value })
             }
           >
-            <option value="">Asignar técnico TECH</option>
+            <option value="">Assign technician</option>
             {techs.map((t) => (
               <option key={t._id} value={t._id}>
                 {t.name}
@@ -551,7 +551,7 @@ export function ScheduleBoard({
           </select>
 
           <select
-            aria-label="Asignar cuadrilla"
+            aria-label="Assign crew"
             className="border border-border bg-ice px-3 py-2 text-xs text-carbon outline-none focus:border-primary focus:bg-white"
             value={getCrewId(wo)}
             disabled={busyId === wo._id}
@@ -559,26 +559,26 @@ export function ScheduleBoard({
               updateOrder(wo._id, { assignedCrewId: e.target.value })
             }
           >
-            <option value="">Sin cuadrilla</option>
+            <option value="">No crew</option>
             {crews.map((c) => (
               <option key={c._id} value={c._id}>
-                {c.name} ({c.todayOrdersCount} OT hoy)
+                {c.name} ({c.todayOrdersCount} WO today)
               </option>
             ))}
           </select>
 
           {getCrewLabel(wo) && (
             <p className="text-[11px] font-medium text-primary">
-              Cuadrilla: {getCrewLabel(wo)}
+              Crew: {getCrewLabel(wo)}
               {wo.assignedAt
-                ? ` · Asignada ${new Date(wo.assignedAt).toLocaleDateString("es-US", { month: "short", day: "numeric" })}`
+                ? ` · Assigned ${new Date(wo.assignedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
                 : ""}
             </p>
           )}
 
           <input
             type="date"
-            aria-label="Fecha programada"
+            aria-label="Scheduled date"
             className="border border-border bg-ice px-3 py-2 text-xs text-carbon outline-none focus:border-primary focus:bg-white"
             value={dateValue}
             disabled={busyId === wo._id}
@@ -594,7 +594,7 @@ export function ScheduleBoard({
           <div className="grid grid-cols-2 gap-2">
             <input
               type="time"
-              aria-label="Hora de inicio"
+              aria-label="Start time"
               className="border border-border bg-ice px-2.5 py-2 text-xs text-carbon outline-none focus:border-primary focus:bg-white"
               value={timeValue}
               disabled={busyId === wo._id || !dateValue}
@@ -607,7 +607,7 @@ export function ScheduleBoard({
               }
             />
             <select
-              aria-label="Duración estimada"
+              aria-label="Estimated duration"
               className="border border-border bg-ice px-2 py-2 text-xs text-carbon outline-none focus:border-primary focus:bg-white"
               value={estMins}
               disabled={busyId === wo._id}
@@ -637,19 +637,19 @@ export function ScheduleBoard({
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="border border-border bg-white p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                Trabajos en agenda
+                Jobs on schedule
               </p>
               <p className="mt-1.5 text-2xl font-semibold text-primary">
                 {timeSummary.totalOrders}
                 <span className="ml-2 text-xs font-normal text-slate">
-                  ({timeSummary.completedOrders} completados)
+                  ({timeSummary.completedOrders} completed)
                 </span>
               </p>
             </div>
 
             <div className="border border-border bg-white p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                Cronómetros activos
+                Active timers
               </p>
               <p className="mt-1.5 flex items-center gap-2 text-2xl font-semibold text-primary">
                 <Timer
@@ -666,7 +666,7 @@ export function ScheduleBoard({
 
             <div className="border border-border bg-white p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                Horas estimadas
+                Estimated hours
               </p>
               <p className="mt-1.5 text-2xl font-semibold text-primary">
                 {formatMinutes(timeSummary.totalEstimatedMinutes)}
@@ -676,7 +676,7 @@ export function ScheduleBoard({
             <div className="flex flex-col justify-between border border-border bg-white p-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                  Tiempo real trabajado
+                  Actual time worked
                 </p>
                 <p className="mt-1.5 text-2xl font-semibold text-accent">
                   {formatMinutes(timeSummary.totalWorkedMinutes)}
@@ -689,8 +689,8 @@ export function ScheduleBoard({
                   className="mt-2 self-start text-[11px] font-semibold uppercase tracking-[0.12em] text-primary underline underline-offset-2"
                 >
                   {showTechBreakdown
-                    ? "Ocultar horas por técnico"
-                    : "Ver horas por técnico"}
+                    ? "Hide hours by technician"
+                    : "View hours by technician"}
                 </button>
               )}
             </div>
@@ -699,7 +699,7 @@ export function ScheduleBoard({
           {showTechBreakdown && timeSummary.byTech.length > 0 && (
             <div className="border border-border bg-white p-4">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                Control de carga y tiempos por técnico
+                Workload and time by technician
               </p>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {timeSummary.byTech.map((row) => (
@@ -709,12 +709,12 @@ export function ScheduleBoard({
                   >
                     <p className="font-semibold text-primary">{row.techName}</p>
                     <p className="mt-1 text-slate">
-                      Órdenes: {row.assignedCount} ({row.completedCount}{" "}
-                      completadas)
+                      Orders: {row.assignedCount} ({row.completedCount}{" "}
+                      completed)
                     </p>
                     <p className="mt-0.5 text-slate">
                       Est: <strong>{formatMinutes(row.estimatedMinutes)}</strong>{" "}
-                      · Real:{" "}
+                      · Actual:{" "}
                       <strong className="text-accent">
                         {formatMinutes(row.workedMinutes)}
                       </strong>
@@ -733,9 +733,9 @@ export function ScheduleBoard({
           <div className="inline-flex border border-border bg-ice p-0.5">
             {(
               [
-                { id: "month", label: "Calendario", icon: CalendarIcon },
-                { id: "week", label: "Semana", icon: LayoutGrid },
-                { id: "list", label: "Lista", icon: List },
+                { id: "month", label: "Calendar", icon: CalendarIcon },
+                { id: "week", label: "Week", icon: LayoutGrid },
+                { id: "list", label: "List", icon: List },
               ] as const
             ).map((opt) => {
               const Icon = opt.icon;
@@ -768,12 +768,12 @@ export function ScheduleBoard({
             {showCreate ? (
               <>
                 <X className="h-4 w-4" />
-                Cerrar
+                Close
               </>
             ) : (
               <>
                 <Plus className="h-4 w-4" />
-                Agendar trabajo
+                Schedule job
               </>
             )}
           </Button>
@@ -795,7 +795,7 @@ export function ScheduleBoard({
                   )}
                 >
                   {s === "ALL"
-                    ? `Todas (${workOrders.length})`
+                    ? `All (${workOrders.length})`
                     : statusLabel[s]}
                 </button>
               )
@@ -804,12 +804,12 @@ export function ScheduleBoard({
 
           <div className="flex flex-wrap gap-2">
             <select
-              aria-label="Filtrar por cuadrilla"
+              aria-label="Filter by crew"
               value={crewFilter}
               onChange={(e) => setCrewFilter(e.target.value)}
               className="border border-border bg-ice px-3 py-2 text-xs font-medium text-carbon outline-none focus:border-primary"
             >
-              <option value="ALL">Todas las cuadrillas</option>
+              <option value="ALL">All crews</option>
               {crews.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name} ({c.activeOrdersCount})
@@ -818,12 +818,12 @@ export function ScheduleBoard({
             </select>
 
             <select
-              aria-label="Filtrar por técnico"
+              aria-label="Filter by technician"
               value={techFilter}
               onChange={(e) => setTechFilter(e.target.value)}
               className="border border-border bg-ice px-3 py-2 text-xs font-medium text-carbon outline-none focus:border-primary"
             >
-              <option value="ALL">Todos los técnicos</option>
+              <option value="ALL">All technicians</option>
               {techs.map((t) => (
                 <option key={t._id} value={t._id}>
                   {t.name}
@@ -848,12 +848,12 @@ export function ScheduleBoard({
           className="space-y-4 border border-primary/30 bg-white p-6"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-            Programar nuevo trabajo en agenda
+            Schedule a new job
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Cliente *
+                Client *
               </label>
               <select
                 required
@@ -865,7 +865,7 @@ export function ScheduleBoard({
                 }}
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               >
-                <option value="">Seleccionar cliente…</option>
+                <option value="">Select client…</option>
                 {clients.map((c) => (
                   <option key={c._id} value={c._id}>
                     {c.name} ({c.email})
@@ -876,17 +876,17 @@ export function ScheduleBoard({
 
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Cuadrilla asignada
+                Assigned crew
               </label>
               <select
                 value={newCrewId}
                 onChange={(e) => setNewCrewId(e.target.value)}
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               >
-                <option value="">Sin cuadrilla</option>
+                <option value="">No crew</option>
                 {crews.map((c) => (
                   <option key={c._id} value={c._id}>
-                    {c.name} ({c.todayOrdersCount} OT hoy)
+                    {c.name} ({c.todayOrdersCount} WO today)
                   </option>
                 ))}
               </select>
@@ -894,14 +894,14 @@ export function ScheduleBoard({
 
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Técnico asignado
+                Assigned technician
               </label>
               <select
                 value={newTechId}
                 onChange={(e) => setNewTechId(e.target.value)}
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               >
-                <option value="">Sin asignar aún</option>
+                <option value="">Not assigned yet</option>
                 {techs.map((t) => (
                   <option key={t._id} value={t._id}>
                     {t.name}
@@ -912,7 +912,7 @@ export function ScheduleBoard({
 
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Título del trabajo *
+                Job title *
               </label>
               <input
                 type="text"
@@ -920,7 +920,7 @@ export function ScheduleBoard({
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 aria-invalid={Boolean(createErrors.title)}
-                placeholder="Ej. Mantenimiento de riego zona norte"
+                placeholder="e.g. Irrigation maintenance, north zone"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
               />
               {createErrors.title && (
@@ -932,7 +932,7 @@ export function ScheduleBoard({
 
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Fecha *
+                Date *
               </label>
               <input
                 type="date"
@@ -946,7 +946,7 @@ export function ScheduleBoard({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Hora inicio
+                  Start time
                 </label>
                 <input
                   type="time"
@@ -958,7 +958,7 @@ export function ScheduleBoard({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Duración
+                  Duration
                 </label>
                 <select
                   value={newDuration}
@@ -976,13 +976,13 @@ export function ScheduleBoard({
 
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Dirección
+                Address
               </label>
               <input
                 type="text"
                 value={newAddress}
                 onChange={(e) => setNewAddress(e.target.value)}
-                placeholder="Dirección del servicio"
+                placeholder="Service address"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               />
             </div>
@@ -994,10 +994,10 @@ export function ScheduleBoard({
               variant="outline"
               onClick={() => setShowCreate(false)}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" variant="primary" disabled={creating}>
-              {creating ? "Guardando…" : "Guardar en agenda"}
+              {creating ? "Saving…" : "Save to schedule"}
             </Button>
           </div>
         </form>
@@ -1012,7 +1012,7 @@ export function ScheduleBoard({
                 <button
                   type="button"
                   onClick={() => shiftCalendar(-1)}
-                  aria-label="Mes anterior"
+                  aria-label="Previous month"
                   className="border border-border bg-white p-1.5 text-primary hover:border-primary"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -1026,19 +1026,19 @@ export function ScheduleBoard({
                   }}
                   className="border border-border bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-primary hover:border-primary"
                 >
-                  Hoy
+                  Today
                 </button>
                 <button
                   type="button"
                   onClick={() => shiftCalendar(1)}
-                  aria-label="Mes siguiente"
+                  aria-label="Next month"
                   className="border border-border bg-white p-1.5 text-primary hover:border-primary"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
               <h2 className="text-sm font-semibold capitalize text-primary">
-                {cursorDate.toLocaleDateString("es-US", {
+                {cursorDate.toLocaleDateString("en-US", {
                   month: "long",
                   year: "numeric",
                 })}
@@ -1107,7 +1107,7 @@ export function ScheduleBoard({
                       ))}
                       {dayOrders.length > 2 && (
                         <p className="text-[10px] font-medium text-primary">
-                          +{dayOrders.length - 2} más
+                          +{dayOrders.length - 2} more
                         </p>
                       )}
                     </div>
@@ -1123,7 +1123,7 @@ export function ScheduleBoard({
               <span className="flex items-center gap-2 text-sm font-semibold capitalize text-primary">
                 <CalendarIcon className="h-4 w-4 text-accent" />
                 {new Date(selectedDayKey + "T12:00:00").toLocaleDateString(
-                  "es-US",
+                  "en-US",
                   {
                     weekday: "long",
                     year: "numeric",
@@ -1138,7 +1138,7 @@ export function ScheduleBoard({
                 className="inline-flex items-center gap-1 border border-primary bg-white px-3 py-1 text-xs font-medium text-primary hover:bg-primary hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Agendar este día
+                Schedule this day
               </button>
             </header>
 
@@ -1148,7 +1148,7 @@ export function ScheduleBoard({
               </ul>
             ) : (
               <p className="px-5 py-8 text-center text-sm text-slate">
-                Sin trabajos programados para esta fecha.
+                No jobs scheduled for this date.
               </p>
             )}
           </section>
@@ -1163,7 +1163,7 @@ export function ScheduleBoard({
               <button
                 type="button"
                 onClick={() => shiftCalendar(-1)}
-                aria-label="Semana anterior"
+                aria-label="Previous week"
                 className="border border-border bg-white p-1.5 text-primary hover:border-primary"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -1173,24 +1173,24 @@ export function ScheduleBoard({
                 onClick={() => setCursorDate(new Date())}
                 className="border border-border bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-primary hover:border-primary"
               >
-                Esta semana
+                This week
               </button>
               <button
                 type="button"
                 onClick={() => shiftCalendar(1)}
-                aria-label="Semana siguiente"
+                aria-label="Next week"
                 className="border border-border bg-white p-1.5 text-primary hover:border-primary"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
             <h2 className="text-sm font-semibold text-primary">
-              {weekDays[0].toLocaleDateString("es-US", {
+              {weekDays[0].toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
               })}{" "}
               –{" "}
-              {weekDays[6].toLocaleDateString("es-US", {
+              {weekDays[6].toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
                 year: "numeric",
@@ -1213,14 +1213,14 @@ export function ScheduleBoard({
                   >
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.14em] opacity-75">
-                        {day.toLocaleDateString("es-US", { weekday: "short" })}
+                        {day.toLocaleDateString("en-US", { weekday: "short" })}
                       </p>
                       <p className="text-sm font-semibold">{day.getDate()}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => openCreateForDay(key)}
-                      aria-label="Agendar"
+                      aria-label="Schedule"
                       className={cn(
                         "p-1 transition",
                         isToday
@@ -1259,19 +1259,19 @@ export function ScheduleBoard({
                             {formatTimeRange(wo)}
                           </p>
                           <p className="mt-0.5 line-clamp-2 font-medium text-primary">
-                            {wo.title || "Orden de trabajo"}
+                            {wo.title || "Work order"}
                           </p>
                           <p className="mt-1 truncate text-[11px] opacity-80">
                             {personName(wo.assignedTechId)}
                           </p>
                           {running && (
                             <p className="mt-1 text-[10px] font-semibold text-primary">
-                              ● En curso
+                              ● In progress
                             </p>
                           )}
                           {overlapIds.has(wo._id) && (
                             <p className="mt-1 text-[10px] font-semibold text-amber-900">
-                              ⚠ Empalme
+                              ⚠ Overlap
                             </p>
                           )}
                         </div>
@@ -1279,7 +1279,7 @@ export function ScheduleBoard({
                     })}
                     {items.length === 0 && (
                       <p className="py-6 text-center text-[11px] text-slate/60">
-                        Libre
+                        Free
                       </p>
                     )}
                   </div>
@@ -1298,9 +1298,9 @@ export function ScheduleBoard({
               <header className="flex items-center justify-between border-b border-border bg-ice px-5 py-3">
                 <span className="flex items-center gap-2 text-sm font-semibold capitalize text-primary">
                   <CalendarIcon className="h-4 w-4 text-accent" />
-                  {day === "Sin fecha"
+                  {day === "No date"
                     ? day
-                    : new Date(day + "T12:00:00").toLocaleDateString("es-US", {
+                    : new Date(day + "T12:00:00").toLocaleDateString("en-US", {
                         weekday: "long",
                         year: "numeric",
                         month: "long",
@@ -1308,7 +1308,7 @@ export function ScheduleBoard({
                       })}
                 </span>
                 <span className="text-xs text-slate">
-                  {items.length} {items.length === 1 ? "orden" : "órdenes"}
+                  {items.length} {items.length === 1 ? "order" : "orders"}
                 </span>
               </header>
               <ul className="divide-y divide-border">
@@ -1319,8 +1319,8 @@ export function ScheduleBoard({
 
           {!groupedList.length && (
             <div className="border border-border bg-white px-6 py-12 text-center text-sm text-slate">
-              No hay órdenes de trabajo con este filtro. Agenda una nueva orden
-              arriba o convierte una propuesta firmada.
+              No work orders match this filter. Schedule a new order
+              above or convert a signed proposal.
             </div>
           )}
         </div>

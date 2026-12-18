@@ -23,35 +23,35 @@ export function MetricsGrid({ stats }: { stats: DashboardStats }) {
     href?: string;
   }[] = [
     {
-      label: "Cotizaciones nuevas",
+      label: "New quotes",
       value: quotesNew,
       icon: FileText,
       highlight: quotesNew > 0,
     },
     {
-      label: "Cotizadas",
+      label: "Quoted",
       value: quotesQuoted,
       icon: CheckCircle2,
     },
     {
-      label: "Órdenes pendientes",
+      label: "Pending orders",
       value: woPending,
       icon: Clock,
     },
     {
-      label: "En progreso",
+      label: "In progress",
       value: woProgress,
       icon: Wrench,
       highlight: woProgress > 0,
     },
     {
-      label: "Servicios activos",
+      label: "Active services",
       value: stats.activeServices,
       icon: ClipboardList,
       href: "/admin/servicios",
     },
     {
-      label: "Técnicos activos",
+      label: "Active technicians",
       value: stats.techs,
       icon: HardHat,
     },

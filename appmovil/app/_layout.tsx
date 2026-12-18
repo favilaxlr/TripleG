@@ -66,7 +66,7 @@ function AuthRedirect({ children }: { children: React.ReactNode }) {
         >
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={{ marginTop: 12, color: colors.slate, fontSize: 13 }}>
-            Cargando Triple G…
+            Loading Triple G…
           </Text>
         </View>
       ) : null}

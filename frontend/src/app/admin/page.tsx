@@ -37,7 +37,7 @@ export default function AdminDashboardPage() {
       setRecent(data.recentQuotes);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar métricas");
+      setError(err instanceof Error ? err.message : "Could not load metrics");
     } finally {
       setRefreshing(false);
     }
@@ -52,10 +52,10 @@ export default function AdminDashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-primary">
-            Resumen operativo
+            Operations overview
           </h1>
           <p className="mt-1 text-sm text-slate">
-            Métricas en vivo de cotizaciones, órdenes de trabajo y cuadrillas.
+            Live metrics for quotes, work orders, and crews.
           </p>
         </div>
         <button
@@ -67,13 +67,13 @@ export default function AdminDashboardPage() {
           <RefreshCw
             className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
           />
-          Actualizar
+          Refresh
         </button>
       </div>
 
       {error && (
         <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}. Verifica que la API (`npm run dev:memory`) esté corriendo.
+          {error}. Check that the API (`npm run dev:memory`) is running.
         </div>
       )}
 
@@ -96,20 +96,20 @@ export default function AdminDashboardPage() {
         {[
           {
             href: "/admin/quotes",
-            title: "CRM de cotizaciones",
-            desc: "Filtra solicitudes y conviértelas en órdenes de trabajo.",
+            title: "Quotes CRM",
+            desc: "Filter requests and convert them into work orders.",
             icon: FileText,
           },
           {
             href: "/admin/schedule",
-            title: "Agenda de cuadrillas",
-            desc: "Asigna técnicos TECH y fechas de visita en campo.",
+            title: "Crew schedule",
+            desc: "Assign TECH technicians and field visit dates.",
             icon: Calendar,
           },
           {
             href: "/admin/evidence",
-            title: "Evidencias fotográficas",
-            desc: "Inspecciona fotos Antes y Después subidas desde la app.",
+            title: "Photo evidence",
+            desc: "Review Before and After photos uploaded from the app.",
             icon: Images,
           },
         ].map((card) => {
@@ -140,13 +140,13 @@ export default function AdminDashboardPage() {
       <section className="border border-border bg-white">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="text-sm font-semibold text-primary">
-            Cotizaciones recientes
+            Recent quotes
           </h2>
           <Link
             href="/admin/quotes"
             className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent hover:underline"
           >
-            Ver CRM
+            View CRM
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -173,7 +173,7 @@ export default function AdminDashboardPage() {
           ))}
           {!recent.length && (
             <li className="px-5 py-8 text-center text-sm text-slate">
-              Sin cotizaciones recientes.
+              No recent quotes.
             </li>
           )}
         </ul>

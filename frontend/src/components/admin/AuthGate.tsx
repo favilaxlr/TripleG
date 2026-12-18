@@ -48,7 +48,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-        Verificando sesión…
+        Checking session…
       </div>
     );
   }

@@ -12,8 +12,8 @@ const emailField = z
   .string()
   .trim()
   .toLowerCase()
-  .email("Ingresa un correo electrónico válido")
-  .max(160, "El correo es demasiado largo");
+  .email("Enter a valid email address")
+  .max(160, "Email is too long");
 
 const optionalTrimmed = (max = 200) =>
   z.preprocess(
@@ -34,20 +34,20 @@ const optionalNumber = (min: number, max?: number) => {
 // --- Auth & Profile ---
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, "La contraseña es requerida").max(128),
+  password: z.string().min(1, "Password is required").max(128),
 });
 
 export const registerSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
-    .max(120, "El nombre es demasiado largo"),
+    .min(2, "Name must be at least 2 characters")
+    .max(120, "Name is too long"),
   email: emailField,
   password: z
     .string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres")
-    .max(128, "La contraseña es demasiado larga"),
+    .min(6, "Password must be at least 6 characters")
+    .max(128, "Password is too long"),
   phone: optionalTrimmed(40),
   address: optionalTrimmed(240),
   role: z.enum(USER_ROLES).optional(),
@@ -58,7 +58,7 @@ export const updateProfileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120)
     .optional(),
   phone: optionalTrimmed(40),
@@ -70,27 +70,27 @@ export const createQuoteSchema = z.object({
   clientName: z
     .string()
     .trim()
-    .min(2, "El nombre completo es requerido")
+    .min(2, "Full name is required")
     .max(120),
   clientEmail: emailField,
   clientPhone: z
     .string()
     .trim()
-    .min(3, "El teléfono es requerido")
+    .min(3, "Phone number is required")
     .max(40),
   address: z
     .string()
     .trim()
-    .min(5, "La dirección es requerida")
+    .min(5, "Address is required")
     .max(240),
   serviceType: z.enum(SERVICE_CATEGORIES, {
-    message: "Tipo de servicio inválido",
+    message: "Invalid service type",
   }),
   yardSize: optionalTrimmed(80),
   description: z
     .string()
     .trim()
-    .min(5, "Describe brevemente el proyecto")
+    .min(5, "Briefly describe the project")
     .max(2000),
 });
 
@@ -120,15 +120,15 @@ export const proposalItemSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(2, "La descripción del concepto es requerida")
+    .min(2, "Line item description is required")
     .max(300),
   quantity: z.coerce
     .number()
-    .positive("La cantidad debe ser mayor a 0")
+    .positive("Quantity must be greater than 0")
     .max(10_000),
   unitPrice: z.coerce
     .number()
-    .min(0, "El precio unitario no puede ser negativo")
+    .min(0, "Unit price cannot be negative")
     .max(1_000_000),
 });
 
@@ -140,19 +140,19 @@ export const createProposalSchema = z.object({
       v === "" || v === null || v === undefined
         ? undefined
         : String(v).trim().toLowerCase(),
-    z.string().email("Correo de cliente inválido").optional()
+    z.string().email("Invalid client email").optional()
   ),
   clientPhone: optionalTrimmed(40),
   address: optionalTrimmed(240),
   title: z
     .string()
     .trim()
-    .min(3, "El título de la propuesta es requerido")
+    .min(3, "Proposal title is required")
     .max(180),
   summary: optionalTrimmed(1000),
   items: z
     .array(proposalItemSchema)
-    .min(1, "Agrega al menos un concepto con precio"),
+    .min(1, "Add at least one priced line item"),
   taxRate: optionalNumber(0, 100),
   terms: optionalTrimmed(4000),
   validUntil: optionalTrimmed(64),
@@ -179,11 +179,11 @@ export const signProposalSchema = z
     typedName: z
       .string()
       .trim()
-      .min(2, "Escribe tu nombre completo")
+      .min(2, "Enter your full name")
       .max(120),
     signatureDataUrl: z.string().optional(),
     acceptedTerms: z.literal(true, {
-      message: "Debes aceptar los términos del contrato para firmar",
+      message: "You must accept the contract terms to sign",
     }),
   })
   .refine(
@@ -193,7 +193,7 @@ export const signProposalSchema = z
         (data.signatureDataUrl.startsWith("data:image/png;base64,") ||
           data.signatureDataUrl.startsWith("data:image/svg+xml;base64,"))),
     {
-      message: "Dibuja tu firma en el recuadro para continuar",
+      message: "Draw your signature in the box to continue",
       path: ["signatureDataUrl"],
     }
   );
@@ -212,7 +212,7 @@ export const convertProposalSchema = z.object({
 
 // --- Work Orders & Time Tracking ---
 export const createWorkOrderSchema = z.object({
-  clientId: z.string().trim().min(1, "Selecciona un cliente"),
+  clientId: z.string().trim().min(1, "Select a client"),
   quoteId: optionalTrimmed(64),
   proposalId: optionalTrimmed(64),
   assignedTechId: optionalTrimmed(64),
@@ -247,7 +247,7 @@ export const confirmPaymentMethodSchema = z
     last4: z
       .string()
       .trim()
-      .regex(/^\d{4}$/, "last4 debe tener exactamente 4 dígitos")
+      .regex(/^\d{4}$/, "last4 must be exactly 4 digits")
       .optional(),
     expMonth: optionalNumber(1, 12),
     expYear: optionalNumber(2024, 2060),
@@ -276,12 +276,12 @@ export const adminCreateUserSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120),
   email: emailField,
   password: z
     .string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres")
+    .min(6, "Password must be at least 6 characters")
     .max(128),
   role: z.enum(USER_ROLES),
   phone: optionalTrimmed(40),
@@ -293,7 +293,7 @@ export const adminUpdateUserSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120)
     .optional(),
   email: emailField.optional(),
@@ -301,7 +301,7 @@ export const adminUpdateUserSchema = z.object({
     (v) => (v === "" || v === null || v === undefined ? undefined : String(v)),
     z
       .string()
-      .min(6, "La contraseña debe tener al menos 6 caracteres")
+      .min(6, "Password must be at least 6 characters")
       .max(128)
       .optional()
   ),
@@ -316,7 +316,7 @@ export const createCrewSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre de la cuadrilla es obligatorio")
+    .min(2, "Crew name is required")
     .max(120),
   code: optionalTrimmed(24),
   specialty: z.enum(CREW_SPECIALTIES).optional().default("GENERAL"),
@@ -348,14 +348,14 @@ export const createStatementSchema = z
       data.number === undefined &&
       data.cvc === undefined &&
       data.cvv === undefined,
-    { message: "No se acepta el número completo ni el código de la tarjeta." }
+    { message: "Full card numbers and card security codes are not accepted." }
   );
 
 export const updateCrewSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre de la cuadrilla es obligatorio")
+    .min(2, "Crew name is required")
     .max(120)
     .optional(),
   code: z.union([z.string().trim().max(24), z.literal("")]).optional(),

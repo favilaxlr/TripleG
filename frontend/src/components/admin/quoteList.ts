@@ -1,6 +1,6 @@
 import type { PriceUnit, ServicePrice } from "@/lib/types";
 
-/** Fila del cotizador. `steps` es entero: unidades, o medias horas si unit es "hour". */
+/** Quote builder row. `steps` is an integer: units, or half-hours if unit is "hour". */
 export type QuoteLine = {
   serviceId: string;
   name: string;
@@ -27,7 +27,7 @@ const usd = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-/** Un clic en el catálogo suma 1 unidad, o 1 hora. */
+/** One catalog click adds 1 unit, or 1 hour. */
 function addSteps(unit: PriceUnit): number {
   return unit === "hour" ? 2 : 1;
 }
@@ -90,7 +90,7 @@ export function quoteListReducer(
   }
 }
 
-/** Subtotal en centavos enteros. Por hora, 2 steps = 1 hora. */
+/** Subtotal in integer cents. For hourly work, 2 steps = 1 hour. */
 export function lineTotalCents(line: QuoteLine): number {
   if (line.unit === "hour") {
     const product = line.priceCents * line.steps;
@@ -120,5 +120,5 @@ export function formatCents(cents: number): string {
 
 export function formatServicePrice(priceCents: number, unit: PriceUnit): string {
   const amount = formatCents(priceCents);
-  return unit === "hour" ? `${amount} / hora` : amount;
+  return unit === "hour" ? `${amount} / hour` : amount;
 }

@@ -34,10 +34,10 @@ import { cn } from "@/lib/utils";
 type Tech = { _id: string; name: string; email: string };
 
 const specialtyLabels: Record<CrewSpecialty, string> = {
-  IRRIGATION: "Sistemas de Riego",
-  LANDSCAPING: "Paisajismo",
-  MAINTENANCE: "Poda / Mantenimiento",
-  GENERAL: "Multiservicio",
+  IRRIGATION: "Irrigation Systems",
+  LANDSCAPING: "Landscaping",
+  MAINTENANCE: "Pruning / Maintenance",
+  GENERAL: "Multi-service",
 };
 
 const specialtyBadge: Record<CrewSpecialty, string> = {
@@ -53,7 +53,7 @@ function idOf(val?: string | { _id: string } | null): string {
 }
 
 function nameOf(val?: string | { name: string } | null): string {
-  if (!val) return "Sin líder";
+  if (!val) return "No leader";
   return typeof val === "string" ? val : val.name;
 }
 
@@ -238,16 +238,16 @@ export function CrewsManager({
           leaderId: check.data.leaderId,
           notes: check.data.notes,
         });
-        setFeedback(`Cuadrilla "${check.data.name}" actualizada.`);
+        setFeedback(`Crew "${check.data.name}" updated.`);
       } else {
         await api.createCrew(token, payload);
-        setFeedback(`Cuadrilla "${check.data.name}" creada correctamente.`);
+        setFeedback(`Crew "${check.data.name}" created successfully.`);
       }
       setModalOpen(false);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar la cuadrilla"
+        err instanceof Error ? err.message : "Could not save the crew"
       );
     } finally {
       setSaving(false);
@@ -262,12 +262,12 @@ export function CrewsManager({
     try {
       await api.updateCrew(token, c._id, { isActive: next });
       setFeedback(
-        `Cuadrilla "${c.name}" ${next ? "activada" : "desactivada"}.`
+        `Crew "${c.name}" ${next ? "activated" : "deactivated"}.`
       );
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo actualizar estado"
+        err instanceof Error ? err.message : "Could not update status"
       );
     } finally {
       setBusyId(null);
@@ -277,7 +277,7 @@ export function CrewsManager({
   async function removeCrew(c: Crew) {
     if (
       !window.confirm(
-        `¿Eliminar la cuadrilla "${c.name}"? Si tiene órdenes activas, primero deberás reasignarlas o desactivarla.`
+        `Delete crew "${c.name}"? If it has active orders, reassign them first or deactivate the crew.`
       )
     ) {
       return;
@@ -287,11 +287,11 @@ export function CrewsManager({
     setFeedback(null);
     try {
       await api.deleteCrew(token, c._id);
-      setFeedback(`Cuadrilla "${c.name}" eliminada.`);
+      setFeedback(`Crew "${c.name}" deleted.`);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo eliminar cuadrilla"
+        err instanceof Error ? err.message : "Could not delete crew"
       );
     } finally {
       setBusyId(null);
@@ -324,7 +324,7 @@ export function CrewsManager({
     try {
       if (assignSource === "PROPOSAL") {
         if (!selectedProposalId) {
-          setError("Selecciona un contrato/propuesta firmado para asignar.");
+          setError("Select a signed contract/proposal to assign.");
           setAssignBusy(false);
           return;
         }
@@ -335,11 +335,11 @@ export function CrewsManager({
           scheduledDate: assignDate ? dateInputToIso(assignDate, 9) : undefined,
         });
         setFeedback(
-          `Contrato asignado y programado para la cuadrilla "${assignCrew.name}".`
+          `Contract assigned and scheduled for crew "${assignCrew.name}".`
         );
       } else {
         if (!selectedOrderId) {
-          setError("Selecciona una orden de trabajo para asignar.");
+          setError("Select a work order to assign.");
           setAssignBusy(false);
           return;
         }
@@ -350,14 +350,14 @@ export function CrewsManager({
           scheduledDate: assignDate ? dateInputToIso(assignDate, 9) : undefined,
         });
         setFeedback(
-          `Orden de trabajo asignada a la cuadrilla "${assignCrew.name}".`
+          `Work order assigned to crew "${assignCrew.name}".`
         );
       }
       setAssignCrew(null);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo completar la asignación"
+        err instanceof Error ? err.message : "Could not complete the assignment"
       );
     } finally {
       setAssignBusy(false);
@@ -370,18 +370,18 @@ export function CrewsManager({
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
-            label: "Cuadrillas activas",
+            label: "Active crews",
             value: `${kpis.activeCrews} / ${crews.length}`,
           },
-          { label: "Técnicos en cuadrillas", value: kpis.assignedTechs },
+          { label: "Technicians on crews", value: kpis.assignedTechs },
           {
-            label: "Órdenes activas en cuadrillas",
+            label: "Active orders on crews",
             value: kpis.activeOrdersInCrews,
           },
           {
-            label: "Órdenes sin cuadrilla",
+            label: "Orders without a crew",
             value: kpis.unassignedOrders,
-            sub: `${assignableProposals.length} contratos listos para asignar`,
+            sub: `${assignableProposals.length} contracts ready to assign`,
           },
         ].map((k) => (
           <div key={k.label} className="border border-border bg-white p-4">
@@ -413,7 +413,7 @@ export function CrewsManager({
                   : "border-border bg-ice text-slate hover:border-primary hover:text-primary"
               )}
             >
-              {sp === "ALL" ? "Todas" : specialtyLabels[sp]}
+              {sp === "ALL" ? "All" : specialtyLabels[sp]}
             </button>
           ))}
           <select
@@ -423,9 +423,9 @@ export function CrewsManager({
             }
             className="border border-border bg-ice px-2.5 py-1.5 text-xs font-medium text-primary outline-none"
           >
-            <option value="ALL">Estado: Todas</option>
-            <option value="ACTIVE">Activas</option>
-            <option value="INACTIVE">Inactivas</option>
+            <option value="ALL">Status: All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
           </select>
         </div>
 
@@ -436,7 +436,7 @@ export function CrewsManager({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar cuadrilla o código…"
+              placeholder="Search crew or code…"
               className="w-full border border-border bg-ice py-2 pl-9 pr-3 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white"
             />
           </div>
@@ -447,7 +447,7 @@ export function CrewsManager({
             onClick={openCreate}
           >
             <Plus className="h-4 w-4" />
-            Nueva cuadrilla
+            New crew
           </Button>
         </div>
       </div>
@@ -469,16 +469,16 @@ export function CrewsManager({
         <div className="border border-border bg-white px-6 py-14 text-center">
           <HardHat className="mx-auto h-8 w-8 text-slate/60" />
           <p className="mt-3 text-sm font-medium text-primary">
-            No hay cuadrillas registradas con este filtro.
+            No crews match this filter.
           </p>
           <p className="mt-1 text-xs text-slate">
-            Crea tu primera cuadrilla asignando técnicos existentes para
-            organizar la operación diaria.
+            Create your first crew by assigning existing technicians to
+            organize daily operations.
           </p>
           <div className="mt-4">
             <Button type="button" variant="accent" onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              Crear cuadrilla
+              Create crew
             </Button>
           </div>
         </div>
@@ -515,7 +515,7 @@ export function CrewsManager({
                             : "border-red-200 bg-red-50 text-red-700"
                         )}
                       >
-                        {active ? "Activa" : "Inactiva"}
+                        {active ? "Active" : "Inactive"}
                       </span>
                     </div>
                   </div>
@@ -524,7 +524,7 @@ export function CrewsManager({
                     {c.name}
                   </h3>
                   <p className="mt-1 text-xs text-slate">
-                    Líder:{" "}
+                    Leader:{" "}
                     <strong className="text-carbon">
                       {nameOf(c.leaderId as { name: string } | string)}
                     </strong>
@@ -537,7 +537,7 @@ export function CrewsManager({
                   <div className="mt-4 grid grid-cols-3 gap-2 border-y border-border py-3 text-center">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.12em] text-slate">
-                        Integrantes
+                        Members
                       </p>
                       <p className="mt-0.5 text-base font-semibold text-primary">
                         {c.memberCount}
@@ -545,7 +545,7 @@ export function CrewsManager({
                     </div>
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.12em] text-slate">
-                        Hoy
+                        Today
                       </p>
                       <p className="mt-0.5 text-base font-semibold text-accent">
                         {c.todayOrdersCount}
@@ -553,7 +553,7 @@ export function CrewsManager({
                     </div>
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.12em] text-slate">
-                        Activas
+                        Active
                       </p>
                       <p className="mt-0.5 text-base font-semibold text-primary">
                         {c.activeOrdersCount}
@@ -565,7 +565,7 @@ export function CrewsManager({
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {(c.memberIds || []).length === 0 ? (
                       <span className="text-xs text-slate">
-                        Sin técnicos asignados todavía
+                        No technicians assigned yet
                       </span>
                     ) : (
                       (c.memberIds || []).map((m) => (
@@ -592,14 +592,14 @@ export function CrewsManager({
                       onClick={() => openAssignModal(c)}
                     >
                       <ClipboardCheck className="h-3.5 w-3.5" />
-                      Asignar trabajo
+                      Assign work
                     </Button>
                     <Link
                       href={`/admin/schedule?crewId=${c._id}`}
                       className="inline-flex items-center justify-center gap-1.5 border border-primary bg-primary/5 px-3 py-2 text-xs font-medium text-primary transition hover:bg-primary hover:text-white"
                     >
                       <Calendar className="h-3.5 w-3.5" />
-                      Ver agenda
+                      View schedule
                     </Link>
                   </div>
 
@@ -610,7 +610,7 @@ export function CrewsManager({
                       className="flex-1 inline-flex items-center justify-center gap-1 border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary"
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      Editar
+                      Edit
                     </button>
                     <button
                       type="button"
@@ -619,14 +619,14 @@ export function CrewsManager({
                       className="flex-1 inline-flex items-center justify-center gap-1 border border-border bg-ice px-2.5 py-1.5 text-xs font-medium text-slate hover:border-primary hover:text-primary disabled:opacity-40"
                     >
                       <UserCheck className="h-3.5 w-3.5" />
-                      {active ? "Desactivar" : "Activar"}
+                      {active ? "Deactivate" : "Activate"}
                     </button>
                     <button
                       type="button"
                       disabled={busyId === c._id}
                       onClick={() => removeCrew(c)}
                       className="inline-flex items-center justify-center border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 disabled:opacity-40"
-                      title="Eliminar cuadrilla"
+                      title="Delete crew"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -649,10 +649,10 @@ export function CrewsManager({
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  Operación de Campo
+                  Field Operations
                 </p>
                 <h3 className="text-lg font-semibold text-primary">
-                  {editing ? "Editar cuadrilla" : "Nueva cuadrilla"}
+                  {editing ? "Edit crew" : "New crew"}
                 </h3>
               </div>
               <button
@@ -667,13 +667,13 @@ export function CrewsManager({
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Nombre de la cuadrilla *
+                  Crew name *
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Ej. Cuadrilla Riego Norte"
+                  placeholder="e.g. North Irrigation Crew"
                   className={cn(
                     "w-full border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white",
                     fieldErrors.name ? "border-red-500" : "border-border"
@@ -688,7 +688,7 @@ export function CrewsManager({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Código corto (opcional)
+                  Short code (optional)
                 </label>
                 <input
                   type="text"
@@ -701,7 +701,7 @@ export function CrewsManager({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Especialidad *
+                  Specialty *
                 </label>
                 <select
                   value={specialty}
@@ -710,16 +710,16 @@ export function CrewsManager({
                   }
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 >
-                  <option value="GENERAL">Multiservicio</option>
-                  <option value="IRRIGATION">Sistemas de Riego</option>
-                  <option value="LANDSCAPING">Paisajismo</option>
-                  <option value="MAINTENANCE">Poda / Mantenimiento</option>
+                  <option value="GENERAL">Multi-service</option>
+                  <option value="IRRIGATION">Irrigation Systems</option>
+                  <option value="LANDSCAPING">Landscaping</option>
+                  <option value="MAINTENANCE">Pruning / Maintenance</option>
                 </select>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Técnico líder
+                  Lead technician
                 </label>
                 <select
                   value={leaderId}
@@ -732,7 +732,7 @@ export function CrewsManager({
                   }}
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 >
-                  <option value="">Sin líder asignado</option>
+                  <option value="">No leader assigned</option>
                   {techs.map((t) => (
                     <option key={t._id} value={t._id}>
                       {t.name} ({t.email})
@@ -743,13 +743,13 @@ export function CrewsManager({
 
               <div className="sm:col-span-2">
                 <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Integrantes técnicos ({memberIds.length} seleccionados)
+                  Technician members ({memberIds.length} selected)
                 </label>
                 <div className="max-h-40 space-y-1.5 overflow-y-auto border border-border bg-ice p-3">
                   {techs.length === 0 ? (
                     <p className="text-xs text-slate">
-                      No hay usuarios con rol Técnico. Crea uno en la pestaña
-                      Usuarios.
+                      No users with the Technician role. Create one on the
+                      Users tab.
                     </p>
                   ) : (
                     techs.map((t) => (
@@ -777,13 +777,13 @@ export function CrewsManager({
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Notas operativas (unidad, zona, equipo)
+                  Operational notes (unit, zone, equipment)
                 </label>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ej. Camioneta #2 · Zona Norte · Kit de riego Rain Bird"
+                  placeholder="e.g. Truck #2 · North Zone · Rain Bird irrigation kit"
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
               </div>
@@ -796,7 +796,7 @@ export function CrewsManager({
                     onChange={(e) => setIsActive(e.target.checked)}
                     className="h-4 w-4 accent-primary"
                   />
-                  Cuadrilla activa y disponible para asignaciones
+                  Crew is active and available for assignments
                 </label>
               </div>
             </div>
@@ -807,14 +807,14 @@ export function CrewsManager({
                 variant="outline"
                 onClick={() => setModalOpen(false)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" variant="accent" disabled={saving}>
                 {saving
-                  ? "Guardando…"
+                  ? "Saving…"
                   : editing
-                    ? "Guardar cambios"
-                    : "Crear cuadrilla"}
+                    ? "Save changes"
+                    : "Create crew"}
               </Button>
             </div>
           </form>
@@ -831,10 +831,10 @@ export function CrewsManager({
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  Asignación a Cuadrilla
+                  Crew Assignment
                 </p>
                 <h3 className="text-lg font-semibold text-primary">
-                  {assignCrew.name} ({assignCrew.todayOrdersCount} OT hoy)
+                  {assignCrew.name} ({assignCrew.todayOrdersCount} WO today)
                 </h3>
               </div>
               <button
@@ -857,7 +857,7 @@ export function CrewsManager({
                     : "border-border bg-ice text-slate"
                 )}
               >
-                Contrato firmado ({assignableProposals.length})
+                Signed contract ({assignableProposals.length})
               </button>
               <button
                 type="button"
@@ -869,7 +869,7 @@ export function CrewsManager({
                     : "border-border bg-ice text-slate"
                 )}
               >
-                Orden existente ({assignableOrders.length})
+                Existing order ({assignableOrders.length})
               </button>
             </div>
 
@@ -877,12 +877,12 @@ export function CrewsManager({
               {assignSource === "PROPOSAL" ? (
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Propuesta / Contrato firmado *
+                    Proposal / Signed contract *
                   </label>
                   {assignableProposals.length === 0 ? (
                     <p className="border border-border bg-ice p-3 text-xs text-slate">
-                      No hay contratos firmados pendientes de programar. Puedes
-                      asignar una orden existente en la pestaña de al lado.
+                      No signed contracts are waiting to be scheduled. You can
+                      assign an existing order on the other tab.
                     </p>
                   ) : (
                     <select
@@ -902,11 +902,11 @@ export function CrewsManager({
               ) : (
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Orden de trabajo *
+                    Work order *
                   </label>
                   {assignableOrders.length === 0 ? (
                     <p className="border border-border bg-ice p-3 text-xs text-slate">
-                      No hay órdenes pendientes o en curso disponibles.
+                      No pending or in-progress orders available.
                     </p>
                   ) : (
                     <select
@@ -916,8 +916,8 @@ export function CrewsManager({
                     >
                       {assignableOrders.map((wo) => (
                         <option key={wo._id} value={wo._id}>
-                          {wo.title || "Orden"} · {wo.status}
-                          {wo.assignedCrewId ? " (ya asignada)" : " (sin cuadrilla)"}
+                          {wo.title || "Order"} · {wo.status}
+                          {wo.assignedCrewId ? " (already assigned)" : " (no crew)"}
                         </option>
                       ))}
                     </select>
@@ -928,14 +928,14 @@ export function CrewsManager({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Técnico responsable
+                    Responsible technician
                   </label>
                   <select
                     value={assignTechId}
                     onChange={(e) => setAssignTechId(e.target.value)}
                     className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                   >
-                    <option value="">Líder de cuadrilla</option>
+                    <option value="">Crew leader</option>
                     {techs.map((t) => (
                       <option key={t._id} value={t._id}>
                         {t.name}
@@ -946,7 +946,7 @@ export function CrewsManager({
 
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Prioridad
+                    Priority
                   </label>
                   <select
                     value={assignPriority}
@@ -955,16 +955,16 @@ export function CrewsManager({
                     }
                     className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                   >
-                    <option value="LOW">Baja</option>
+                    <option value="LOW">Low</option>
                     <option value="NORMAL">Normal</option>
-                    <option value="HIGH">Alta / Urgente</option>
+                    <option value="HIGH">High / Urgent</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Fecha programada
+                  Scheduled date
                 </label>
                 <input
                   type="date"
@@ -981,7 +981,7 @@ export function CrewsManager({
                 variant="outline"
                 onClick={() => setAssignCrew(null)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button
                 type="submit"
@@ -993,7 +993,7 @@ export function CrewsManager({
                     : assignableOrders.length === 0)
                 }
               >
-                {assignBusy ? "Asignando…" : "Confirmar asignación"}
+                {assignBusy ? "Assigning…" : "Confirm assignment"}
               </Button>
             </div>
           </form>

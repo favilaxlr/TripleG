@@ -61,7 +61,7 @@ export default function TechScheduleScreen() {
       setOrders(workOrders);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error cargando agenda");
+      setError(err instanceof Error ? err.message : "Could not load schedule");
     }
   }, [token, weekDays]);
 
@@ -106,8 +106,8 @@ export default function TechScheduleScreen() {
 
   return (
     <Screen
-      title="Agenda semanal"
-      subtitle="Tus horarios asignados y control de horas de la semana."
+      title="Weekly schedule"
+      subtitle="Your assigned hours and time tracking for the week."
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -123,15 +123,15 @@ export default function TechScheduleScreen() {
       <View className="mb-4 flex-row gap-2">
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            Semana
+            Week
           </Text>
           <Text className="mt-1 text-lg font-semibold text-primary">
-            {weekStats.total} citas
+            {weekStats.total} jobs
           </Text>
         </View>
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            Estimado
+            Estimated
           </Text>
           <Text className="mt-1 text-lg font-semibold text-primary">
             {formatMins(weekStats.est)}
@@ -139,7 +139,7 @@ export default function TechScheduleScreen() {
         </View>
         <View className="flex-1 border border-border bg-white p-3">
           <Text className="text-[10px] font-semibold uppercase tracking-[1px] text-slate">
-            Trabajado
+            Worked
           </Text>
           <Text className="mt-1 text-lg font-semibold text-accent">
             {formatMins(weekStats.worked)}
@@ -153,7 +153,7 @@ export default function TechScheduleScreen() {
           onPress={() => shiftWeek(-1)}
           className="border border-border bg-ice px-3 py-1.5"
         >
-          <Text className="text-xs font-semibold text-primary">← Ant.</Text>
+          <Text className="text-xs font-semibold text-primary">← Prev</Text>
         </Pressable>
         <Pressable
           onPress={() => {
@@ -163,12 +163,12 @@ export default function TechScheduleScreen() {
           }}
         >
           <Text className="text-xs font-semibold text-primary">
-            {weekDays[0].toLocaleDateString("es-US", {
+            {weekDays[0].toLocaleDateString("en-US", {
               month: "short",
               day: "numeric",
             })}{" "}
             –{" "}
-            {weekDays[6].toLocaleDateString("es-US", {
+            {weekDays[6].toLocaleDateString("en-US", {
               month: "short",
               day: "numeric",
             })}
@@ -178,7 +178,7 @@ export default function TechScheduleScreen() {
           onPress={() => shiftWeek(1)}
           className="border border-border bg-ice px-3 py-1.5"
         >
-          <Text className="text-xs font-semibold text-primary">Sig. →</Text>
+          <Text className="text-xs font-semibold text-primary">Next →</Text>
         </Pressable>
       </View>
 
@@ -211,7 +211,7 @@ export default function TechScheduleScreen() {
                   textTransform: "uppercase",
                 }}
               >
-                {day.toLocaleDateString("es-US", { weekday: "narrow" })}
+                {day.toLocaleDateString("en-US", { weekday: "narrow" })}
               </Text>
               <Text
                 style={{
@@ -248,8 +248,8 @@ export default function TechScheduleScreen() {
       {dayOrders.length === 0 ? (
         <Card>
           <Text className="text-sm text-slate">
-            Sin citas programadas para el{" "}
-            {new Date(selectedKey + "T12:00:00").toLocaleDateString("es-US", {
+            No jobs scheduled for{" "}
+            {new Date(selectedKey + "T12:00:00").toLocaleDateString("en-US", {
               weekday: "long",
               month: "short",
               day: "numeric",
@@ -270,11 +270,11 @@ export default function TechScheduleScreen() {
                   <View className="flex-row items-center justify-between">
                     <Text className="text-xs font-semibold text-accent">
                       {start
-                        ? start.toLocaleTimeString("es-US", {
+                        ? start.toLocaleTimeString("en-US", {
                             hour: "2-digit",
                             minute: "2-digit",
                           })
-                        : "Sin hora"}{" "}
+                        : "No time"}{" "}
                       · {mins} min
                     </Text>
                     <Text className="text-[11px] font-semibold uppercase text-slate">
@@ -282,13 +282,13 @@ export default function TechScheduleScreen() {
                     </Text>
                   </View>
                   <Text className="mt-1.5 text-base font-semibold text-primary">
-                    {wo.title || "Orden de trabajo"}
+                    {wo.title || "Work order"}
                   </Text>
                   <Text className="mt-1 text-xs text-carbon">
                     {personName(wo.clientId)}
                   </Text>
                   <Text className="mt-0.5 text-xs text-slate">
-                    {workAddress(wo) || "Sin dirección"}
+                    {workAddress(wo) || "No address"}
                   </Text>
                 </Pressable>
               </Card>

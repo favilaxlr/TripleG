@@ -25,7 +25,7 @@ export default function ClientGardenScreen() {
           );
           setError(null);
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Error al cargar");
+          setError(err instanceof Error ? err.message : "Could not load");
         }
       }
       load();
@@ -34,15 +34,15 @@ export default function ClientGardenScreen() {
 
   return (
     <Screen
-      title="Mi Jardín"
-      subtitle="Historial de fotos Antes y Después de cada visita."
+      title="My garden"
+      subtitle="Before and After photo history for each visit."
     >
       {error ? <Text className="mb-3 text-sm text-red-700">{error}</Text> : null}
 
       {!orders.length ? (
         <Card>
           <Text className="text-sm text-slate">
-            Cuando el técnico suba evidencias, aparecerán aquí.
+            When the technician uploads evidence, it will appear here.
           </Text>
         </Card>
       ) : (
@@ -50,16 +50,16 @@ export default function ClientGardenScreen() {
           <View key={wo._id} className="mb-4">
             <Card>
               <Text className="text-base font-semibold text-primary">
-                {wo.title || "Visita"}
+                {wo.title || "Visit"}
               </Text>
               <Text className="mt-1 text-xs text-slate">
                 {wo.scheduledDate
-                  ? new Date(wo.scheduledDate).toLocaleDateString("es-US")
-                  : new Date(wo.createdAt).toLocaleDateString("es-US")}
+                  ? new Date(wo.scheduledDate).toLocaleDateString("en-US")
+                  : new Date(wo.createdAt).toLocaleDateString("en-US")}
               </Text>
 
-              <PhotoRow label="Antes" photos={wo.beforePhotos || []} />
-              <PhotoRow label="Después" photos={wo.afterPhotos || []} />
+              <PhotoRow label="Before" photos={wo.beforePhotos || []} />
+              <PhotoRow label="After" photos={wo.afterPhotos || []} />
             </Card>
           </View>
         ))
@@ -86,7 +86,7 @@ function PhotoRow({ label, photos }: { label: string; photos: string[] }) {
           ))}
         </View>
       ) : (
-        <Text className="text-sm text-slate">Sin fotos</Text>
+        <Text className="text-sm text-slate">No photos</Text>
       )}
     </View>
   );

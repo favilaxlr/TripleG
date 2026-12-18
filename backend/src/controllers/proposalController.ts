@@ -16,7 +16,7 @@ import { parseScheduledDate } from "../utils/dates";
 import { toPublicUploadPath } from "../utils/upload";
 
 export const DEFAULT_CONTRACT_TERMS =
-  "Al firmar esta propuesta, el cliente autoriza a Triple G Landscaping and Irrigation LLC a ejecutar los trabajos descritos en la dirección indicada por el monto acordado. Cualquier modificación adicional fuera del alcance detallado requerirá aprobación previa por escrito. Garantía estándar de mano de obra de 30 días.";
+  "By signing this proposal, the client authorizes Triple G Landscaping and Irrigation LLC to perform the work described at the indicated address for the agreed amount. Any additional change outside the detailed scope will require prior written approval. Standard 30-day labor warranty.";
 
 function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
@@ -406,7 +406,7 @@ export async function deleteProposal(
   if (proposal.status === "SIGNED") {
     res.status(400).json({
       message:
-        "No se puede eliminar un contrato firmado para preservar su respaldo legal y de auditoría.",
+        "A signed contract cannot be deleted so its legal and audit record is preserved.",
     });
     return;
   }

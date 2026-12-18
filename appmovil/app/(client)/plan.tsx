@@ -31,41 +31,41 @@ export default function ClientPlanScreen() {
 
   return (
     <Screen
-      title="Plan de mantenimiento"
-      subtitle="Gestiona tu cobertura recurrente de jardinería y riego."
+      title="Maintenance plan"
+      subtitle="Manage your recurring garden and irrigation coverage."
     >
       <Card>
         <Text className="text-xs uppercase tracking-[2px] text-slate">
-          Plan actual
+          Current plan
         </Text>
         <Text className="mt-2 text-2xl font-semibold text-primary">
           Professional
         </Text>
         <Text className="mt-2 text-sm leading-5 text-slate">
-          2 visitas / mes · ajuste de riego · reporte fotográfico · prioridad de
-          respuesta. Propiedad: {user?.address || "sin dirección registrada"}.
+          2 visits / month · irrigation adjustment · photo report · priority
+          response. Property: {user?.address || "no address on file"}.
         </Text>
       </Card>
 
       <View className="mt-4">
         <Card>
           <Text className="text-sm font-medium text-primary">
-            Próxima visita incluida
+            Next included visit
           </Text>
           {nextVisit ? (
             <>
               <Text className="mt-2 text-sm text-carbon">
-                {nextVisit.title || "Visita de mantenimiento"}
+                {nextVisit.title || "Maintenance visit"}
               </Text>
               <Text className="mt-1 text-sm text-slate">
                 {nextVisit.scheduledDate
-                  ? new Date(nextVisit.scheduledDate).toLocaleString("es-US")
-                  : "Por programar"}
+                  ? new Date(nextVisit.scheduledDate).toLocaleString("en-US")
+                  : "To be scheduled"}
               </Text>
             </>
           ) : (
             <Text className="mt-2 text-sm text-slate">
-              No hay visitas pendientes en este ciclo.
+              There are no pending visits in this cycle.
             </Text>
           )}
         </Card>
@@ -74,7 +74,7 @@ export default function ClientPlanScreen() {
       <View className="mt-4">
         <Card>
           <Text className="text-sm font-medium text-primary">
-            Métodos de pago guardados
+            Saved payment methods
           </Text>
           {cards.length > 0 ? (
             cards.map((c) => (
@@ -82,15 +82,15 @@ export default function ClientPlanScreen() {
                 key={c.paymentMethodId}
                 className="mt-2 border-t border-border pt-2 text-sm text-carbon"
               >
-                {c.brand.toUpperCase()} •••• {c.last4} · Vence{" "}
+                {c.brand.toUpperCase()} •••• {c.last4} · Expires{" "}
                 {String(c.expMonth).padStart(2, "0")}/{c.expYear}
-                {c.isDefault ? " (Principal)" : ""}
+                {c.isDefault ? " (Default)" : ""}
               </Text>
             ))
           ) : (
             <Text className="mt-2 text-sm text-slate">
-              Sin tarjetas guardadas. Registra una tarjeta de forma segura desde
-              el portal web en /portal.
+              No saved cards. Register a card securely from
+              the web portal at /portal.
             </Text>
           )}
         </Card>
@@ -98,12 +98,12 @@ export default function ClientPlanScreen() {
 
       <View className="mt-4">
         <Card>
-          <Text className="text-sm font-medium text-primary">Incluye</Text>
+          <Text className="text-sm font-medium text-primary">Includes</Text>
           {[
-            "Poda y limpieza de camas",
-            "Revisión de aspersores",
-            "Ajuste de programador",
-            "Galería Antes / Después en la app",
+            "Bed pruning and cleanup",
+            "Sprinkler inspection",
+            "Controller adjustment",
+            "Before / After gallery in the app",
           ].map((item) => (
             <Text
               key={item}

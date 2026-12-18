@@ -43,7 +43,7 @@ function formatBrand(brand: string): string {
     discover: "Discover",
     diners: "Diners Club",
     jcb: "JCB",
-    card: "Tarjeta",
+    card: "Card",
   };
   return map[brand.toLowerCase()] || brand.toUpperCase();
 }
@@ -85,7 +85,7 @@ function StripeSetupForm({
     try {
       const { clientSecret } = await api.createSetupIntent(token);
       const cardElement = elements.getElement(CardElement);
-      if (!cardElement) throw new Error("Formulario de tarjeta no disponible");
+      if (!cardElement) throw new Error("Card form is not available");
 
       const result = await stripe.confirmCardSetup(clientSecret, {
         payment_method: {
@@ -95,7 +95,7 @@ function StripeSetupForm({
       });
 
       if (result.error) {
-        throw new Error(result.error.message || "Error al validar tarjeta");
+        throw new Error(result.error.message || "Could not validate the card");
       }
 
       const pmId =
@@ -104,7 +104,7 @@ function StripeSetupForm({
           : result.setupIntent?.payment_method?.id;
 
       if (!pmId) {
-        throw new Error("No se obtuvo token de tarjeta de Stripe");
+        throw new Error("Could not get a card token from Stripe");
       }
 
       const confirmed = await api.confirmPaymentMethod(token, {
@@ -117,7 +117,7 @@ function StripeSetupForm({
       onSaved(confirmed.methods);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar la tarjeta"
+        err instanceof Error ? err.message : "Could not save the card"
       );
     } finally {
       setBusy(false);
@@ -128,21 +128,21 @@ function StripeSetupForm({
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-          Nombre en la tarjeta
+          Name on card
         </label>
         <input
           type="text"
           required
           value={holderName}
           onChange={(e) => setHolderName(e.target.value)}
-          placeholder="Nombre tal como aparece en la tarjeta"
+          placeholder="Name as it appears on the card"
           className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary"
         />
       </div>
 
       <div>
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-          Datos de tarjeta (Stripe Elements)
+          Card details (Stripe Elements)
         </label>
         <div className="border border-border bg-white px-3.5 py-3">
           <CardElement
@@ -166,7 +166,7 @@ function StripeSetupForm({
           onChange={(e) => setSetDefault(e.target.checked)}
           className="accent-primary"
         />
-        Establecer como tarjeta principal para futuros pagos
+        Set as primary card for future payments
       </label>
 
       {error && (
@@ -177,7 +177,7 @@ function StripeSetupForm({
 
       <Button type="submit" variant="accent" disabled={busy || !stripe}>
         <Lock className="h-3.5 w-3.5" />
-        {busy ? "Tokenizando tarjeta…" : "Guardar tarjeta de forma segura"}
+        {busy ? "Tokenizing card…" : "Save card securely"}
       </Button>
     </form>
   );
@@ -242,7 +242,7 @@ function SandboxTokenForm({
       onSaved(res.methods);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar la tarjeta"
+        err instanceof Error ? err.message : "Could not save the card"
       );
     } finally {
       setBusy(false);
@@ -253,24 +253,24 @@ function SandboxTokenForm({
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
         <p className="font-semibold">
-          Modo Sandbox Seguro (desarrollo sin claves Stripe en .env)
+          Secure Sandbox Mode (development without Stripe keys in .env)
         </p>
         <p className="mt-1">
-          El número completo nunca sale del navegador ni se guarda en el
-          servidor: únicamente se tokenizan marca, últimos 4 dígitos y
-          vencimiento. Al configurar{" "}
-          <code className="bg-amber-100 px-1">STRIPE_SECRET_KEY</code> y{" "}
+          The full number never leaves the browser or is stored on the
+          server: only the brand, last 4 digits, and expiration are
+          tokenized. When{" "}
+          <code className="bg-amber-100 px-1">STRIPE_SECRET_KEY</code> and{" "}
           <code className="bg-amber-100 px-1">
             NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
           </code>{" "}
-          se activa Stripe Elements automáticamente.
+          are configured, Stripe Elements activates automatically.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-            Titular de la tarjeta
+            Cardholder
           </label>
           <input
             type="text"
@@ -278,7 +278,7 @@ function SandboxTokenForm({
             value={holderName}
             onChange={(e) => setHolderName(e.target.value)}
             aria-invalid={Boolean(fieldErrors.holderName)}
-            placeholder="Nombre completo"
+            placeholder="Full name"
             className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary aria-[invalid=true]:border-red-400"
           />
           {fieldErrors.holderName && (
@@ -290,7 +290,7 @@ function SandboxTokenForm({
 
         <div>
           <label className="mb-1.5 flex items-center justify-between text-xs font-medium uppercase tracking-[0.12em] text-slate">
-            <span>Número de tarjeta (prueba)</span>
+            <span>Card number (test)</span>
             {digits.length >= 4 && (
               <span className="font-semibold text-primary">
                 {formatBrand(detectedBrand)}
@@ -317,7 +317,7 @@ function SandboxTokenForm({
 
         <div>
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-            Vencimiento (MM/AA)
+            Expiration (MM/YY)
           </label>
           <input
             type="text"
@@ -351,7 +351,7 @@ function SandboxTokenForm({
           onChange={(e) => setSetDefault(e.target.checked)}
           className="accent-primary"
         />
-        Establecer como tarjeta principal para futuros pagos
+        Set as primary card for future payments
       </label>
 
       {error && (
@@ -362,7 +362,7 @@ function SandboxTokenForm({
 
       <Button type="submit" variant="accent" disabled={busy}>
         <Lock className="h-3.5 w-3.5" />
-        {busy ? "Guardando token…" : "Registrar tarjeta"}
+        {busy ? "Saving token…" : "Save card"}
       </Button>
     </form>
   );
@@ -402,7 +402,7 @@ export function PaymentMethodsCard({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudieron cargar los métodos de pago"
+          : "Could not load payment methods"
       );
     } finally {
       setLoading(false);
@@ -427,9 +427,9 @@ export function PaymentMethodsCard({
     try {
       const res = await api.setDefaultPaymentMethod(token, pmId);
       setMethods(res.methods);
-      setFeedback("Tarjeta principal actualizada.");
+      setFeedback("Primary card updated.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar");
+      setError(err instanceof Error ? err.message : "Could not update");
     } finally {
       setBusyId(null);
     }
@@ -442,9 +442,9 @@ export function PaymentMethodsCard({
     try {
       const res = await api.deletePaymentMethod(token, pmId);
       setMethods(res.methods);
-      setFeedback("Método de pago eliminado.");
+      setFeedback("Payment method removed.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al eliminar");
+      setError(err instanceof Error ? err.message : "Could not remove");
     } finally {
       setBusyId(null);
     }
@@ -457,13 +457,13 @@ export function PaymentMethodsCard({
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-accent" />
             <h2 className="text-lg font-semibold text-primary">
-              Métodos de pago guardados
+              Saved payment methods
             </h2>
           </div>
           <p className="mt-1 text-sm text-slate">
-            Agrega tu tarjeta mediante tokenización segura para agilizar el pago
-            de tus propuestas aprobadas y planes de mantenimiento. Nunca
-            almacenamos el número completo ni el CVC.
+            Add your card with secure tokenization to speed up payment of your
+            approved proposals and maintenance plans. We never store the full
+            number or the CVC.
           </p>
         </div>
 
@@ -477,7 +477,7 @@ export function PaymentMethodsCard({
           className="shrink-0"
         >
           <Plus className="h-4 w-4" />
-          {showForm ? "Ocultar formulario" : "Agregar tarjeta"}
+          {showForm ? "Hide form" : "Add card"}
         </Button>
       </div>
 
@@ -497,7 +497,7 @@ export function PaymentMethodsCard({
       {showForm && (
         <div className="border border-border bg-ice p-6">
           <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Nueva tarjeta
+            New card
           </h3>
           {mode === "stripe" && stripePromise ? (
             <Elements stripe={stripePromise}>
@@ -507,7 +507,7 @@ export function PaymentMethodsCard({
                 onSaved={(updated) => {
                   setMethods(updated);
                   setShowForm(false);
-                  setFeedback("Tarjeta tokenizada y guardada correctamente.");
+                  setFeedback("Card tokenized and saved successfully.");
                 }}
               />
             </Elements>
@@ -518,7 +518,7 @@ export function PaymentMethodsCard({
               onSaved={(updated) => {
                 setMethods(updated);
                 setShowForm(false);
-                setFeedback("Tarjeta guardada de forma segura.");
+                setFeedback("Card saved securely.");
               }}
             />
           )}
@@ -527,17 +527,16 @@ export function PaymentMethodsCard({
 
       {loading ? (
         <div className="border border-border bg-white p-6 text-sm text-slate">
-          Cargando tarjetas…
+          Loading cards…
         </div>
       ) : methods.length === 0 ? (
         <div className="border border-border bg-white p-8 text-center">
           <CreditCard className="mx-auto h-8 w-8 text-slate/60" />
           <p className="mt-3 text-sm font-medium text-primary">
-            Aún no tienes tarjetas registradas
+            You do not have any cards on file yet
           </p>
           <p className="mt-1 text-xs text-slate">
-            Registra una tarjeta para aprobar y liquidar tus servicios en
-            segundos.
+            Add a card to approve and pay for your services in seconds.
           </p>
         </div>
       ) : (
@@ -560,12 +559,12 @@ export function PaymentMethodsCard({
                       {card.isDefault && (
                         <span className="inline-flex items-center gap-1 border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                           <Star className="h-2.5 w-2.5 fill-accent text-accent" />
-                          Principal
+                          Primary
                         </span>
                       )}
                     </div>
                     <p className="mt-0.5 text-xs text-slate">
-                      Vence {String(card.expMonth).padStart(2, "0")}/
+                      Expires {String(card.expMonth).padStart(2, "0")}/
                       {card.expYear}
                       {card.holderName ? ` · ${card.holderName}` : ""}
                     </p>
@@ -585,7 +584,7 @@ export function PaymentMethodsCard({
                     onClick={() => makeDefault(card.paymentMethodId)}
                     className="border border-border px-3 py-1.5 text-xs font-medium text-primary transition hover:border-primary disabled:opacity-50"
                   >
-                    Usar como principal
+                    Use as primary
                   </button>
                 )}
                 <button
@@ -595,7 +594,7 @@ export function PaymentMethodsCard({
                   className="inline-flex items-center gap-1 border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  Eliminar
+                  Remove
                 </button>
               </div>
             </article>

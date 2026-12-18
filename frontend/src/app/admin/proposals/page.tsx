@@ -34,7 +34,7 @@ function AdminProposalsInner() {
       setTechs(assigneeRes.assignees);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error cargando propuestas");
+      setError(err instanceof Error ? err.message : "Could not load proposals");
     } finally {
       setLoading(false);
     }
@@ -48,14 +48,14 @@ function AdminProposalsInner() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Cierre comercial
+          Sales close
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-primary">
-          Propuestas y Contratos Firmados
+          Proposals and Signed Contracts
         </h1>
         <p className="mt-1 text-sm text-slate">
-          Envía estimados detallados con monto, captura la firma del cliente en
-          pantalla o a distancia y conserva el respaldo electrónico del acuerdo.
+          Send detailed estimates with amounts, capture the client signature on
+          screen or remotely, and keep the electronic record of the agreement.
         </p>
       </div>
 
@@ -67,7 +67,7 @@ function AdminProposalsInner() {
 
       {loading ? (
         <div className="border border-border bg-white p-8 text-sm text-slate">
-          Cargando propuestas…
+          Loading proposals…
         </div>
       ) : (
         <ProposalsManager
@@ -88,7 +88,7 @@ export default function AdminProposalsPage() {
     <Suspense
       fallback={
         <div className="border border-border bg-white p-8 text-sm text-slate">
-          Cargando módulo de propuestas…
+          Loading proposals module…
         </div>
       }
     >

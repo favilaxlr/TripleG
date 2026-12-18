@@ -22,9 +22,9 @@ import { Button } from "@/components/ui/button";
 import type { ServiceCategory, User } from "@/lib/types";
 
 const serviceTypes: { value: ServiceCategory; label: string }[] = [
-  { value: "IRRIGATION", label: "Riego Inteligente / Reparación" },
-  { value: "LANDSCAPING", label: "Paisajismo Residencial / Comercial" },
-  { value: "MAINTENANCE", label: "Mantenimiento y Poda" },
+  { value: "IRRIGATION", label: "Smart Irrigation / Repair" },
+  { value: "LANDSCAPING", label: "Residential / Commercial Landscaping" },
+  { value: "MAINTENANCE", label: "Maintenance and Pruning" },
 ];
 
 export function QuoteForm() {
@@ -111,7 +111,7 @@ export function QuoteForm() {
       form.reset();
       setFiles([]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo enviar");
+      setError(err instanceof Error ? err.message : "Could not send");
     } finally {
       setLoading(false);
     }
@@ -123,14 +123,14 @@ export function QuoteForm() {
         <div className="flex flex-col justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-              Cotización inteligente
+              Smart quote
             </p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-              Cuéntanos sobre tu propiedad
+              Tell us about your property
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-slate">
-              Un especialista revisa tu solicitud, agenda visita técnica si es
-              necesario y responde con alcance detallado y precio estimado.
+              A specialist reviews your request, schedules a site visit if
+              needed, and replies with a detailed scope and estimated price.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -138,10 +138,10 @@ export function QuoteForm() {
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <div>
                   <p className="text-sm font-medium text-primary">
-                    Respuesta en menos de 24 horas
+                    Reply in less than 24 hours
                   </p>
                   <p className="mt-0.5 text-xs text-slate">
-                    Lunes a Sábado · 7:00 AM – 6:00 PM
+                    Monday to Saturday · 7:00 AM – 6:00 PM
                   </p>
                 </div>
               </div>
@@ -149,10 +149,10 @@ export function QuoteForm() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <div>
                   <p className="text-sm font-medium text-primary">
-                    Lewisville, TX y área metropolitana DFW
+                    Lewisville, TX and the DFW metro area
                   </p>
                   <p className="mt-0.5 text-xs text-slate">
-                    Visitas de diagnóstico sin compromiso
+                    Diagnostic visits with no obligation
                   </p>
                 </div>
               </div>
@@ -160,10 +160,10 @@ export function QuoteForm() {
                 <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <div>
                   <p className="text-sm font-medium text-primary">
-                    Atención directa a fugas de riego
+                    Direct help for irrigation leaks
                   </p>
                   <p className="mt-0.5 text-xs text-slate">
-                    Adjunta fotos del área para agilizar el presupuesto
+                    Attach photos of the area to speed up the estimate
                   </p>
                 </div>
               </div>
@@ -181,35 +181,35 @@ export function QuoteForm() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border border-accent/40 bg-accent/10 px-4 py-2.5 text-xs text-primary">
               <span className="inline-flex items-center gap-2 font-medium">
                 <UserCheck className="h-4 w-4 text-accent" />
-                Conectado como {clientUser.name} — datos precargados de tu
-                perfil
+                Signed in as {clientUser.name} — details loaded from your
+                profile
               </span>
               <Link
                 href="/portal"
                 className="font-semibold underline underline-offset-2"
               >
-                Ir a Mi Portal
+                Go to My Portal
               </Link>
             </div>
           ) : (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border border-border bg-white px-4 py-2.5 text-xs text-slate">
               <span>
-                ¿Quieres guardar tu dirección y tarjeta para pagos más rápidos?
+                Want to save your address and card for faster payments?
               </span>
               <Link
                 href="/login?mode=register"
                 className="font-semibold text-primary underline underline-offset-2 hover:text-accent"
               >
-                Registrar una cuenta
+                Create an account
               </Link>
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Nombre completo"
+              label="Full name"
               name="clientName"
-              placeholder="Ej. Ana Pérez"
+              placeholder="e.g. Ana Perez"
               defaultValue={clientUser?.name}
               error={fieldErrors.clientName}
               required
@@ -218,13 +218,13 @@ export function QuoteForm() {
               label="Email"
               name="clientEmail"
               type="email"
-              placeholder="nombre@correo.com"
+              placeholder="name@email.com"
               defaultValue={clientUser?.email}
               error={fieldErrors.clientEmail}
               required
             />
             <Field
-              label="Teléfono"
+              label="Phone"
               name="clientPhone"
               placeholder="+1 (555) 000-0000"
               defaultValue={clientUser?.phone}
@@ -232,16 +232,16 @@ export function QuoteForm() {
               required
             />
             <Field
-              label="Tamaño aproximado"
+              label="Approximate size"
               name="yardSize"
-              placeholder="ej. 2,000 sq ft"
+              placeholder="e.g. 2,000 sq ft"
               error={fieldErrors.yardSize}
             />
             <div className="sm:col-span-2">
               <Field
-                label="Dirección de la propiedad"
+                label="Property address"
                 name="address"
-                placeholder="Calle, número y ciudad"
+                placeholder="Street, number, and city"
                 defaultValue={clientUser?.address}
                 error={fieldErrors.address}
                 required
@@ -252,7 +252,7 @@ export function QuoteForm() {
                 htmlFor="serviceType"
                 className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
               >
-                Tipo de servicio
+                Service type
               </label>
               <select
                 id="serviceType"
@@ -273,7 +273,7 @@ export function QuoteForm() {
                 htmlFor="description"
                 className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
               >
-                Descripción del proyecto
+                Project description
               </label>
               <textarea
                 id="description"
@@ -282,7 +282,7 @@ export function QuoteForm() {
                 rows={4}
                 aria-invalid={Boolean(fieldErrors.description)}
                 className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary aria-[invalid=true]:border-red-400"
-                placeholder="Describe el proyecto, fugas, zonas sin cobertura o plan de mantenimiento..."
+                placeholder="Describe the project, leaks, dry zones, or maintenance plan..."
               />
               {fieldErrors.description && (
                 <p className="mt-1 text-xs text-red-700" role="alert">
@@ -293,11 +293,11 @@ export function QuoteForm() {
 
             <div className="sm:col-span-2">
               <span className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Fotos del área (opcional · máx. 6)
+                Area photos (optional · max 6)
               </span>
               <label className="flex cursor-pointer items-center justify-center gap-2 border border-dashed border-border bg-white px-4 py-4 text-sm text-slate transition hover:border-primary hover:text-primary">
                 <ImagePlus className="h-4 w-4 text-accent" />
-                <span>Seleccionar imágenes</span>
+                <span>Choose images</span>
                 <input
                   type="file"
                   name="images"
@@ -318,13 +318,13 @@ export function QuoteForm() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={src}
-                        alt={`Adjunto ${i + 1}`}
+                        alt={`Attachment ${i + 1}`}
                         className="h-full w-full object-cover"
                       />
                       <button
                         type="button"
                         onClick={() => removeFile(i)}
-                        aria-label="Quitar imagen"
+                        aria-label="Remove image"
                         className="absolute right-1 top-1 bg-primary/90 p-1 text-white opacity-90 hover:opacity-100"
                       >
                         <X className="h-3 w-3" />
@@ -352,7 +352,7 @@ export function QuoteForm() {
             >
               <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" />
               <span>
-                Solicitud enviada correctamente. Te contactaremos pronto.
+                Request sent. We will contact you soon.
               </span>
             </div>
           )}
@@ -363,7 +363,7 @@ export function QuoteForm() {
             className="mt-6 w-full py-3.5 sm:w-auto"
             disabled={loading}
           >
-            {loading ? "Enviando solicitud…" : "Enviar cotización"}
+            {loading ? "Sending request…" : "Send quote"}
           </Button>
         </form>
       </div>

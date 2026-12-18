@@ -7,7 +7,7 @@ import { mediaUrl } from "@/lib/api";
 import type { WorkOrder } from "@/lib/types";
 
 function titleOf(wo: WorkOrder) {
-  return wo.title || "Orden de trabajo";
+  return wo.title || "Work order";
 }
 
 export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
@@ -23,7 +23,7 @@ export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
   if (!withPhotos.length) {
     return (
       <div className="border border-border bg-white px-6 py-12 text-center text-sm text-slate">
-        Aún no hay evidencias fotográficas subidas desde la app móvil.
+        No photo evidence has been uploaded from the mobile app yet.
       </div>
     );
   }
@@ -52,7 +52,7 @@ export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
                 {wo.checkedOutAt && (
                   <span className="flex items-center gap-1 text-xs text-slate">
                     <Clock className="h-3 w-3" />
-                    {new Date(wo.checkedOutAt).toLocaleString("es-US", {
+                    {new Date(wo.checkedOutAt).toLocaleString("en-US", {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
@@ -63,17 +63,17 @@ export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
 
             <div className="mt-5 grid gap-6 md:grid-cols-2">
               <PhotoGroup
-                label="Antes"
+                label="Before"
                 photos={wo.beforePhotos || []}
                 onOpen={(src) =>
-                  setLightbox({ src, label: `${titleOf(wo)} · Antes` })
+                  setLightbox({ src, label: `${titleOf(wo)} · Before` })
                 }
               />
               <PhotoGroup
-                label="Después"
+                label="After"
                 photos={wo.afterPhotos || []}
                 onOpen={(src) =>
-                  setLightbox({ src, label: `${titleOf(wo)} · Después` })
+                  setLightbox({ src, label: `${titleOf(wo)} · After` })
                 }
               />
             </div>
@@ -81,7 +81,7 @@ export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
             {wo.techNotes && (
               <div className="mt-5 border-t border-border pt-4">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate">
-                  Notas del técnico
+                  Technician notes
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-carbon">
                   {wo.techNotes}
@@ -108,7 +108,7 @@ export function EvidenceViewer({ workOrders }: { workOrders: WorkOrder[] }) {
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
-                aria-label="Cerrar vista previa"
+                aria-label="Close preview"
                 className="p-1 text-white/80 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -146,7 +146,7 @@ function PhotoGroup({
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate">
           {label}
         </p>
-        <span className="text-xs text-slate">{photos.length} foto(s)</span>
+        <span className="text-xs text-slate">{photos.length} photo(s)</span>
       </div>
       {photos.length ? (
         <div className="grid grid-cols-2 gap-2.5">
@@ -161,7 +161,7 @@ function PhotoGroup({
               >
                 <Image
                   src={url}
-                  alt={`Evidencia ${label}`}
+                  alt={`Evidence ${label}`}
                   fill
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                   sizes="260px"
@@ -176,7 +176,7 @@ function PhotoGroup({
         </div>
       ) : (
         <p className="border border-dashed border-border bg-ice px-3 py-8 text-center text-sm text-slate">
-          Sin fotos registradas
+          No photos recorded
         </p>
       )}
     </div>

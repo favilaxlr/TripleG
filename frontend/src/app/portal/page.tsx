@@ -108,10 +108,10 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
         phone: check.data.phone,
       });
       setUser(res.user);
-      setProfileMsg("Perfil actualizado correctamente.");
+      setProfileMsg("Profile updated successfully.");
     } catch (err) {
       setProfileErr(
-        err instanceof Error ? err.message : "No se pudo actualizar tu perfil"
+        err instanceof Error ? err.message : "Could not update your profile"
       );
     } finally {
       setSavingProfile(false);
@@ -124,16 +124,16 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
   }
 
   const tabs: Array<{ id: PortalTab; label: string; icon: typeof UserIcon }> = [
-    { id: "profile", label: "Mi Perfil", icon: UserIcon },
-    { id: "payments", label: "Métodos de Pago", icon: CreditCard },
+    { id: "profile", label: "My Profile", icon: UserIcon },
+    { id: "payments", label: "Payment Methods", icon: CreditCard },
     {
       id: "proposals",
-      label: `Propuestas y Contratos (${proposals.length})`,
+      label: `Proposals and Contracts (${proposals.length})`,
       icon: FileSignature,
     },
     {
       id: "activity",
-      label: `Mis Servicios (${orders.length + quotes.length})`,
+      label: `My Services (${orders.length + quotes.length})`,
       icon: Wrench,
     },
   ];
@@ -154,7 +154,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
             </Link>
             <div className="hidden border-l border-border pl-4 sm:block">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-                Portal de Clientes
+                Client Portal
               </p>
               <p className="text-sm font-semibold text-primary">{user.name}</p>
             </div>
@@ -165,14 +165,14 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
               href="/#cotizar"
               className="hidden items-center gap-1.5 bg-accent px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white transition hover:bg-accent/90 sm:inline-flex"
             >
-              Nueva Cotización
+              New Quote
             </Link>
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-xs font-medium text-slate transition hover:border-primary hover:text-primary"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sitio</span>
+              <span className="hidden sm:inline">Website</span>
             </Link>
             <button
               type="button"
@@ -180,7 +180,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
               className="inline-flex items-center gap-1.5 border border-border px-3 py-2 text-xs font-medium text-slate transition hover:border-primary hover:text-primary"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Salir</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
@@ -192,11 +192,11 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <div>
               <p className="font-semibold">
-                ¡Bienvenido a Triple G, {user.name.split(" ")[0]}!
+                Welcome to Triple G, {user.name.split(" ")[0]}!
               </p>
               <p className="mt-0.5 text-xs text-slate">
-                Tu perfil ya está activo. Si deseas agilizar tus futuros pagos,
-                puedes agregar una tarjeta de forma segura aquí abajo.
+                Your profile is now active. If you want to speed up future
+                payments, you can add a card securely below.
               </p>
             </div>
           </div>
@@ -235,20 +235,20 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
               className="border border-border bg-white p-6 sm:p-8"
             >
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-                Información personal
+                Personal information
               </p>
               <h1 className="mt-1 text-xl font-semibold text-primary">
-                Datos de tu perfil
+                Your profile details
               </h1>
               <p className="mt-1 text-sm text-slate">
-                Estos datos se usan para programar visitas y autocompletar tus
-                solicitudes de cotización.
+                These details are used to schedule visits and autofill your
+                quote requests.
               </p>
 
               <div className="mt-6 space-y-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Nombre completo
+                    Full name
                   </label>
                   <input
                     type="text"
@@ -267,7 +267,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Correo electrónico
+                    Email
                   </label>
                   <input
                     type="email"
@@ -279,7 +279,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Dirección de la propiedad
+                    Property address
                   </label>
                   <input
                     type="text"
@@ -287,7 +287,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     aria-invalid={Boolean(profileFieldErrors.address)}
-                    placeholder="Calle, número, ciudad"
+                    placeholder="Street, number, city"
                     className="w-full border border-border bg-ice px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
                   />
                   {profileFieldErrors.address && (
@@ -299,7 +299,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                    Teléfono de contacto
+                    Contact phone
                   </label>
                   <input
                     type="tel"
@@ -337,24 +337,24 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                 disabled={savingProfile}
               >
                 <Save className="h-4 w-4" />
-                {savingProfile ? "Guardando…" : "Guardar cambios"}
+                {savingProfile ? "Saving…" : "Save changes"}
               </Button>
             </form>
 
             <div className="space-y-4">
               <div className="border border-border bg-white p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-                  Resumen de cuenta
+                  Account summary
                 </p>
                 <dl className="mt-4 space-y-3 text-sm">
                   <div className="flex items-center justify-between border-b border-border pb-2">
-                    <dt className="text-slate">Cotizaciones enviadas</dt>
+                    <dt className="text-slate">Quotes submitted</dt>
                     <dd className="font-semibold text-primary">
                       {quotes.length}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between border-b border-border pb-2">
-                    <dt className="text-slate">Órdenes de trabajo</dt>
+                    <dt className="text-slate">Work orders</dt>
                     <dd className="font-semibold text-primary">
                       {orders.length}
                     </dd>
@@ -368,13 +368,13 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                     onClick={() => setTab("payments")}
                   >
                     <CreditCard className="h-4 w-4" />
-                    Administrar tarjetas
+                    Manage cards
                   </Button>
                   <Link
                     href="/#cotizar"
                     className="inline-flex items-center justify-center border border-border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.12em] text-primary transition hover:border-primary"
                   >
-                    Solicitar nuevo servicio
+                    Request a new service
                   </Link>
                 </div>
               </div>
@@ -394,23 +394,23 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
               <div className="flex items-center gap-2">
                 <FileSignature className="h-5 w-5 text-accent" />
                 <h2 className="text-lg font-semibold text-primary">
-                  Propuestas y contratos recibidos
+                  Proposals and contracts received
                 </h2>
               </div>
               <p className="mt-1 text-sm text-slate">
-                Revisa el monto detallado de cada estimado, firma con tu dedo o
-                nombre en segundos y consulta tus contratos respaldados.
+                Review the detailed amount of each estimate, sign with your
+                finger or name in seconds, and view your stored contracts.
               </p>
             </div>
 
             {loadingActivity ? (
               <div className="border border-border bg-white p-6 text-sm text-slate">
-                Cargando propuestas…
+                Loading proposals…
               </div>
             ) : proposals.length === 0 ? (
               <div className="border border-border bg-white p-8 text-center text-sm text-slate">
-                Aún no tienes propuestas comerciales recibidas. Cuando nuestro
-                equipo te envíe un estimado aparecerá aquí para firmarlo.
+                You do not have any commercial proposals yet. When our team
+                sends you an estimate, it will appear here for you to sign.
               </div>
             ) : (
               <div className="space-y-3">
@@ -439,11 +439,11 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                       </p>
                       {p.signature && (
                         <p className="mt-1 text-xs text-primary">
-                          Firmado el{" "}
+                          Signed on{" "}
                           {new Date(p.signature.signedAt).toLocaleDateString(
-                            "es-US"
+                            "en-US"
                           )}{" "}
-                          por {p.signature.typedName}
+                          by {p.signature.typedName}
                         </p>
                       )}
                     </div>
@@ -459,8 +459,8 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                     >
                       <FileSignature className="h-4 w-4" />
                       {p.status === "SIGNED"
-                        ? "Ver contrato firmado"
-                        : "Revisar y firmar"}
+                        ? "View signed contract"
+                        : "Review and sign"}
                     </Link>
                   </article>
                 ))}
@@ -474,7 +474,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
           <div className="space-y-6">
             {loadingActivity ? (
               <div className="border border-border bg-white p-6 text-sm text-slate">
-                Cargando historial…
+                Loading history…
               </div>
             ) : (
               <>
@@ -482,12 +482,12 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                   <header className="flex items-center justify-between border-b border-border bg-ice px-5 py-3">
                     <span className="flex items-center gap-2 text-sm font-semibold text-primary">
                       <Calendar className="h-4 w-4 text-accent" />
-                      Órdenes de trabajo ({orders.length})
+                      Work orders ({orders.length})
                     </span>
                   </header>
                   {orders.length === 0 ? (
                     <p className="p-6 text-sm text-slate">
-                      Todavía no tienes trabajos programados.
+                      You do not have any scheduled jobs yet.
                     </p>
                   ) : (
                     <ul className="divide-y divide-border">
@@ -495,7 +495,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                         <li key={wo._id} className="p-5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-semibold text-primary">
-                              {wo.title || "Orden de trabajo"}
+                              {wo.title || "Work order"}
                             </p>
                             <span className="border border-border bg-ice px-2.5 py-0.5 text-[11px] font-semibold uppercase text-primary">
                               {wo.status}
@@ -503,13 +503,13 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                           </div>
                           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate">
                             <MapPin className="h-3.5 w-3.5" />
-                            {wo.address || user.address || "Sin dirección"}
+                            {wo.address || user.address || "No address"}
                           </p>
                           {wo.scheduledDate && (
                             <p className="mt-1 text-xs text-slate">
-                              Programado:{" "}
+                              Scheduled:{" "}
                               {new Date(wo.scheduledDate).toLocaleDateString(
-                                "es-US",
+                                "en-US",
                                 {
                                   weekday: "short",
                                   year: "numeric",
@@ -534,7 +534,7 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img
                                       src={mediaUrl(img)}
-                                      alt="Evidencia del servicio"
+                                      alt="Service evidence"
                                       className="h-full w-full object-cover"
                                     />
                                   </a>
@@ -552,12 +552,12 @@ function PortalContent({ token, user, setUser }: ClientAuthContextValue) {
                   <header className="flex items-center justify-between border-b border-border bg-ice px-5 py-3">
                     <span className="flex items-center gap-2 text-sm font-semibold text-primary">
                       <FileText className="h-4 w-4 text-accent" />
-                      Mis cotizaciones ({quotes.length})
+                      My quotes ({quotes.length})
                     </span>
                   </header>
                   {quotes.length === 0 ? (
                     <p className="p-6 text-sm text-slate">
-                      Aún no has enviado solicitudes de cotización.
+                      You have not submitted any quote requests yet.
                     </p>
                   ) : (
                     <ul className="divide-y divide-border">
@@ -599,7 +599,7 @@ export default function PortalPage() {
         <Suspense
           fallback={
             <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-              Cargando portal…
+              Loading portal…
             </div>
           }
         >

@@ -23,14 +23,14 @@ export function ServiceAreaMap() {
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-            Cobertura
+            Coverage
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-            Dónde hacemos nuestros servicios
+            Where we work
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-slate">
-            Brindamos servicios de riego automatizado, paisajismo y
-            mantenimiento en Lewisville, Texas y áreas cercanas del metroplex.
+            We provide automated irrigation, landscaping, and maintenance
+            in Lewisville, Texas and nearby metroplex areas.
           </p>
 
           <ul className="mt-6 grid grid-cols-2 gap-2.5 text-sm text-carbon">
@@ -51,14 +51,14 @@ export function ServiceAreaMap() {
             rel="noopener noreferrer"
             className="mt-8 inline-flex items-center justify-center gap-2 bg-primary px-5 py-3 text-sm font-medium text-white transition hover:bg-primary/90"
           >
-            Cómo llegar
+            Get directions
             <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
 
         <div className="overflow-hidden border border-border bg-white p-1.5">
           <iframe
-            title="Mapa del área de servicio en Lewisville, Texas"
+            title="Service area map for Lewisville, Texas"
             src={mapsEmbedUrl}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

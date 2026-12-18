@@ -16,11 +16,11 @@ import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "#servicios", label: "Servicios" },
-  { href: "#proyectos", label: "Proyectos" },
-  { href: "#planes", label: "Planes" },
-  { href: "#cotizar", label: "Cotizar" },
-  { href: "#area", label: "Área" },
+  { href: "#servicios", label: "Services" },
+  { href: "#proyectos", label: "Projects" },
+  { href: "#planes", label: "Plans" },
+  { href: "#cotizar", label: "Quote" },
+  { href: "#area", label: "Area" },
 ];
 
 export function Navbar() {
@@ -130,13 +130,13 @@ export function Navbar() {
               <>
                 <UserIcon className="h-3.5 w-3.5" />
                 {currentUser.role === "ADMIN"
-                  ? "Panel Admin"
+                  ? "Admin panel"
                   : currentUser.name.split(" ")[0]}
               </>
             ) : (
               <>
                 <LogIn className="h-3.5 w-3.5" />
-                Iniciar sesión
+                Sign in
               </>
             )}
           </Link>
@@ -144,7 +144,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={handleLogout}
-              title="Cerrar sesión"
+              title="Sign out"
               className={cn(
                 "inline-flex items-center gap-1.5 border px-3 py-2 text-xs font-medium uppercase tracking-[0.14em] transition",
                 solid
@@ -153,14 +153,14 @@ export function Navbar() {
               )}
             >
               <LogOut className="h-3.5 w-3.5" />
-              Salir
+              Sign out
             </button>
           )}
           <a
             href="#cotizar"
             className="bg-accent px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-white transition hover:bg-accent/90"
           >
-            Cotizar
+            Quote
           </a>
         </div>
 
@@ -169,11 +169,11 @@ export function Navbar() {
             href="#cotizar"
             className="bg-accent px-3.5 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white"
           >
-            Cotizar
+            Quote
           </a>
           <button
             type="button"
-            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen((v) => !v)}
             className={cn(
               "border p-2 transition",
@@ -212,13 +212,13 @@ export function Navbar() {
                   <>
                     <UserIcon className="h-4 w-4" />
                     {currentUser.role === "ADMIN"
-                      ? "Panel Administrativo"
-                      : `Mi Portal (${currentUser.name.split(" ")[0]})`}
+                      ? "Admin panel"
+                      : `My portal (${currentUser.name.split(" ")[0]})`}
                   </>
                 ) : (
                   <>
                     <LogIn className="h-4 w-4" />
-                    Iniciar sesión
+                    Sign in
                   </>
                 )}
               </span>
@@ -231,7 +231,7 @@ export function Navbar() {
                 className="mt-2 inline-flex items-center justify-center gap-2 border border-border px-4 py-2.5 text-sm font-medium text-slate transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
               >
                 <LogOut className="h-4 w-4" />
-                Cerrar sesión
+                Sign out
               </button>
             )}
           </div>

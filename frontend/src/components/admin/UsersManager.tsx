@@ -25,9 +25,9 @@ import {
 import { cn } from "@/lib/utils";
 
 const roleLabels: Record<UserRole, string> = {
-  ADMIN: "Administrador",
-  TECH: "Técnico",
-  CLIENT: "Cliente",
+  ADMIN: "Administrator",
+  TECH: "Technician",
+  CLIENT: "Client",
 };
 
 const roleBadge: Record<UserRole, string> = {
@@ -161,12 +161,12 @@ export function UsersManager({
           address: check.data.address,
           isActive: check.data.isActive,
         });
-        setFeedback(`Usuario ${check.data.name} actualizado.`);
+        setFeedback(`User ${check.data.name} updated.`);
         setModalOpen(false);
         onChanged();
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "No se pudo actualizar usuario"
+          err instanceof Error ? err.message : "Could not update user"
         );
       } finally {
         setSaving(false);
@@ -197,12 +197,12 @@ export function UsersManager({
           address: check.data.address || undefined,
           isActive: check.data.isActive,
         });
-        setFeedback(`Usuario ${check.data.name} creado correctamente.`);
+        setFeedback(`User ${check.data.name} created successfully.`);
         setModalOpen(false);
         onChanged();
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "No se pudo crear usuario"
+          err instanceof Error ? err.message : "Could not create user"
         );
       } finally {
         setSaving(false);
@@ -218,12 +218,12 @@ export function UsersManager({
     try {
       await api.updateUser(token, u._id, { isActive: next });
       setFeedback(
-        `${u.name} ${next ? "reactivado" : "desactivado"} correctamente.`
+        `${u.name} ${next ? "reactivated" : "deactivated"} successfully.`
       );
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo cambiar el estado"
+        err instanceof Error ? err.message : "Could not change status"
       );
     } finally {
       setBusyId(null);
@@ -233,7 +233,7 @@ export function UsersManager({
   async function removeUser(u: ManagedUser) {
     if (
       !window.confirm(
-        `¿Eliminar permanentemente a ${u.name} (${u.email})? Si tiene historial de órdenes/cotizaciones, se te sugerirá desactivarlo.`
+        `Permanently delete ${u.name} (${u.email})? If they have order or quote history, you will be prompted to deactivate them instead.`
       )
     ) {
       return;
@@ -243,11 +243,11 @@ export function UsersManager({
     setFeedback(null);
     try {
       await api.deleteUser(token, u._id);
-      setFeedback(`Usuario ${u.name} eliminado.`);
+      setFeedback(`User ${u.name} deleted.`);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo eliminar el usuario"
+        err instanceof Error ? err.message : "Could not delete the user"
       );
     } finally {
       setBusyId(null);
@@ -259,11 +259,11 @@ export function UsersManager({
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total usuarios", value: kpis.total },
-          { label: "Clientes", value: kpis.clients },
-          { label: "Técnicos", value: kpis.techs },
+          { label: "Total users", value: kpis.total },
+          { label: "Clients", value: kpis.clients },
+          { label: "Technicians", value: kpis.techs },
           {
-            label: "Cuentas activas",
+            label: "Active accounts",
             value: `${kpis.active} / ${kpis.total}`,
           },
         ].map((item) => (
@@ -296,7 +296,7 @@ export function UsersManager({
                   : "border-border bg-ice text-slate hover:border-primary hover:text-primary"
               )}
             >
-              {r === "ALL" ? "Todos" : roleLabels[r]}
+              {r === "ALL" ? "All" : roleLabels[r]}
             </button>
           ))}
           <select
@@ -306,9 +306,9 @@ export function UsersManager({
             }
             className="border border-border bg-ice px-2.5 py-1.5 text-xs font-medium text-primary outline-none"
           >
-            <option value="ALL">Estado: Todos</option>
-            <option value="ACTIVE">Solo activos</option>
-            <option value="INACTIVE">Solo inactivos</option>
+            <option value="ALL">Status: All</option>
+            <option value="ACTIVE">Active only</option>
+            <option value="INACTIVE">Inactive only</option>
           </select>
         </div>
 
@@ -319,7 +319,7 @@ export function UsersManager({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar nombre, correo…"
+              placeholder="Search name, email…"
               className="w-full border border-border bg-ice py-2 pl-9 pr-3 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white"
             />
           </div>
@@ -330,7 +330,7 @@ export function UsersManager({
             onClick={openCreate}
           >
             <Plus className="h-4 w-4" />
-            Nuevo usuario
+            New user
           </Button>
         </div>
       </div>
@@ -352,11 +352,11 @@ export function UsersManager({
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="border-b border-border bg-ice text-[11px] uppercase tracking-[0.14em] text-slate">
-              <th className="px-4 py-3 font-semibold">Usuario</th>
-              <th className="px-4 py-3 font-semibold">Rol</th>
-              <th className="px-4 py-3 font-semibold">Contacto / Dirección</th>
-              <th className="px-4 py-3 font-semibold">Estado</th>
-              <th className="px-4 py-3 text-right font-semibold">Acciones</th>
+              <th className="px-4 py-3 font-semibold">User</th>
+              <th className="px-4 py-3 font-semibold">Role</th>
+              <th className="px-4 py-3 font-semibold">Contact / Address</th>
+              <th className="px-4 py-3 font-semibold">Status</th>
+              <th className="px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -370,7 +370,7 @@ export function UsersManager({
                       <p className="font-semibold text-primary">{u.name}</p>
                       {isSelf && (
                         <span className="border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">
-                          Tú
+                          You
                         </span>
                       )}
                     </div>
@@ -390,9 +390,9 @@ export function UsersManager({
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-xs text-slate">
-                    <p className="text-carbon">{u.phone || "Sin teléfono"}</p>
+                    <p className="text-carbon">{u.phone || "No phone"}</p>
                     <p className="truncate max-w-[240px]">
-                      {u.address || "Sin dirección"}
+                      {u.address || "No address"}
                     </p>
                   </td>
                   <td className="px-4 py-3.5">
@@ -404,7 +404,7 @@ export function UsersManager({
                           : "border-red-200 bg-red-50 text-red-700"
                       )}
                     >
-                      {active ? "Activo" : "Inactivo"}
+                      {active ? "Active" : "Inactive"}
                     </span>
                   </td>
                   <td className="px-4 py-3.5">
@@ -415,7 +415,7 @@ export function UsersManager({
                         className="inline-flex items-center gap-1 border border-border bg-white px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary"
                       >
                         <Pencil className="h-3.5 w-3.5" />
-                        Editar
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -424,21 +424,21 @@ export function UsersManager({
                         className="inline-flex items-center gap-1 border border-border bg-ice px-2.5 py-1.5 text-xs font-medium text-slate hover:border-primary hover:text-primary disabled:opacity-40"
                         title={
                           isSelf
-                            ? "No puedes desactivar tu propia cuenta"
+                            ? "You cannot deactivate your own account"
                             : active
-                              ? "Desactivar cuenta"
-                              : "Reactivar cuenta"
+                              ? "Deactivate account"
+                              : "Reactivate account"
                         }
                       >
                         {active ? (
                           <>
                             <UserX className="h-3.5 w-3.5" />
-                            Desactivar
+                            Deactivate
                           </>
                         ) : (
                           <>
                             <UserCheck className="h-3.5 w-3.5" />
-                            Activar
+                            Activate
                           </>
                         )}
                       </button>
@@ -447,7 +447,7 @@ export function UsersManager({
                         disabled={busyId === u._id || isSelf}
                         onClick={() => removeUser(u)}
                         className="inline-flex items-center justify-center border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 disabled:opacity-40"
-                        title="Eliminar usuario"
+                        title="Delete user"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -462,7 +462,7 @@ export function UsersManager({
                   colSpan={5}
                   className="px-6 py-10 text-center text-sm text-slate"
                 >
-                  No se encontraron usuarios con los filtros actuales.
+                  No users found with the current filters.
                 </td>
               </tr>
             )}
@@ -481,10 +481,10 @@ export function UsersManager({
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  Gestión de Usuarios
+                  User Management
                 </p>
                 <h3 className="text-lg font-semibold text-primary">
-                  {editing ? "Editar usuario" : "Crear nuevo usuario"}
+                  {editing ? "Edit user" : "Create new user"}
                 </h3>
               </div>
               <button
@@ -499,7 +499,7 @@ export function UsersManager({
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Nombre completo *
+                  Full name *
                 </label>
                 <input
                   type="text"
@@ -519,7 +519,7 @@ export function UsersManager({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Correo electrónico *
+                  Email *
                 </label>
                 <input
                   type="email"
@@ -539,22 +539,22 @@ export function UsersManager({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Rol *
+                  Role *
                 </label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 >
-                  <option value="CLIENT">Cliente</option>
-                  <option value="TECH">Técnico</option>
-                  <option value="ADMIN">Administrador</option>
+                  <option value="CLIENT">Client</option>
+                  <option value="TECH">Technician</option>
+                  <option value="ADMIN">Administrator</option>
                 </select>
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Teléfono
+                  Phone
                 </label>
                 <input
                   type="text"
@@ -576,14 +576,14 @@ export function UsersManager({
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
                   {editing
-                    ? "Nueva contraseña (opcional)"
-                    : "Contraseña inicial *"}
+                    ? "New password (optional)"
+                    : "Initial password *"}
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={editing ? "Dejar vacío para mantener" : "Mín. 6 caracteres"}
+                  placeholder={editing ? "Leave blank to keep current" : "Min. 6 characters"}
                   className={cn(
                     "w-full border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white",
                     fieldErrors.password ? "border-red-500" : "border-border"
@@ -598,13 +598,13 @@ export function UsersManager({
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Dirección
+                  Address
                 </label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Calle, número y ciudad"
+                  placeholder="Street, number, and city"
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
               </div>
@@ -618,7 +618,7 @@ export function UsersManager({
                     disabled={editing?._id === currentUser?.id}
                     className="h-4 w-4 accent-primary"
                   />
-                  Cuenta activa (puede iniciar sesión)
+                  Active account (can sign in)
                 </label>
               </div>
             </div>
@@ -629,14 +629,14 @@ export function UsersManager({
                 variant="outline"
                 onClick={() => setModalOpen(false)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" variant="accent" disabled={saving}>
                 {saving
-                  ? "Guardando…"
+                  ? "Saving…"
                   : editing
-                    ? "Guardar cambios"
-                    : "Crear usuario"}
+                    ? "Save changes"
+                    : "Create user"}
               </Button>
             </div>
           </form>

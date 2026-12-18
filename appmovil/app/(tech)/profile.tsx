@@ -47,8 +47,8 @@ export default function TechProfileScreen() {
 
   return (
     <Screen
-      title="Perfil Técnico"
-      subtitle="Cuenta de cuadrilla Triple G Landscaping and Irrigation LLC."
+      title="Technician profile"
+      subtitle="Crew account for Triple G Landscaping and Irrigation LLC."
     >
       <Card>
         <View className="flex-row items-center gap-3">
@@ -59,7 +59,7 @@ export default function TechProfileScreen() {
           </View>
           <View className="flex-1">
             <Text className="text-base font-semibold text-primary">
-              {user?.name || "Técnico"}
+              {user?.name || "Technician"}
             </Text>
             <Text className="text-xs text-slate">{user?.email}</Text>
             {user?.phone ? (
@@ -73,7 +73,7 @@ export default function TechProfileScreen() {
         <View className="flex-1">
           <Card>
             <Text className="text-xs uppercase tracking-[1px] text-slate">
-              Hoy
+              Today
             </Text>
             <Text className="mt-1 text-2xl font-semibold text-primary">
               {todayCount}
@@ -83,7 +83,7 @@ export default function TechProfileScreen() {
         <View className="flex-1">
           <Card>
             <Text className="text-xs uppercase tracking-[1px] text-slate">
-              Completadas
+              Completed
             </Text>
             <Text className="mt-1 text-2xl font-semibold text-accent">
               {completedCount}
@@ -93,7 +93,7 @@ export default function TechProfileScreen() {
       </View>
 
       <View className="mt-6">
-        <Button label="Cerrar sesión" variant="outline" onPress={logout} />
+        <Button label="Sign out" variant="outline" onPress={logout} />
       </View>
     </Screen>
   );

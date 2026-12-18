@@ -11,7 +11,7 @@ export default function AdminLoginRedirectPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-      Redirigiendo a Iniciar sesión…
+      Redirecting to Sign in…
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default function AdminCrewsPage() {
       setError(null);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron cargar cuadrillas"
+        err instanceof Error ? err.message : "Could not load crews"
       );
     } finally {
       setLoading(false);
@@ -50,14 +50,14 @@ export default function AdminCrewsPage() {
     <div>
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Operación de Campo
+          Field Operations
         </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-primary">
-          Cuadrillas y Asignación de Trabajos
+          Crews and Job Assignment
         </h1>
         <p className="mt-1.5 text-sm text-slate">
-          Organiza tus equipos técnicos por especialidad, monitorea su carga
-          diaria y asigna contratos firmados u órdenes pendientes.
+          Organize technical teams by specialty, monitor their daily
+          workload, and assign signed contracts or pending orders.
         </p>
       </div>
 
@@ -68,7 +68,7 @@ export default function AdminCrewsPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-slate">Cargando cuadrillas…</p>
+        <p className="text-sm text-slate">Loading crews…</p>
       ) : (
         <CrewsManager
           crews={crews}

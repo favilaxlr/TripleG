@@ -18,7 +18,7 @@ router.get("/health", (_req, res) => {
   res.json({
     ok: true,
     service: "triple-g-backend",
-    message: "API ready — Paso 2",
+    message: "API ready",
     timestamp: new Date().toISOString(),
   });
 });

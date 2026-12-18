@@ -12,41 +12,39 @@ const plans = [
   {
     name: "Essential",
     price: "$180",
-    cadence: "/mes",
-    description: "Mantenimiento mensual para jardines residenciales compactos.",
+    cadence: "/mo",
+    description: "Monthly maintenance for compact residential gardens.",
     features: [
-      "1 visita programada al mes",
-      "Poda ligera y limpieza de bordes",
-      "Revisión básica de aspersores",
-      "Historial fotográfico en app",
+      "1 scheduled visit per month",
+      "Light pruning and edge cleanup",
+      "Basic sprinkler check",
+      "Photo history in the app",
     ],
   },
   {
     name: "Professional",
     price: "$320",
-    cadence: "/mes",
-    badge: "Recomendado",
-    description:
-      "Cobertura completa para propiedades medianas con riego activo.",
+    cadence: "/mo",
+    badge: "Recommended",
+    description: "Full coverage for mid-size properties with active irrigation.",
     features: [
-      "2 visitas programadas al mes",
-      "Calibración y ajuste de zonas de riego",
-      "Reporte fotográfico Antes y Después",
-      "Prioridad en atención de fugas",
+      "2 scheduled visits per month",
+      "Irrigation zone calibration and adjustment",
+      "Before-and-after photo report",
+      "Priority leak response",
     ],
     featured: true,
   },
   {
     name: "Estate",
     price: "$580",
-    cadence: "/mes",
-    description:
-      "Operación continua para propiedades comerciales o de gran escala.",
+    cadence: "/mo",
+    description: "Ongoing service for commercial or large-scale properties.",
     features: [
-      "Visitas semanales dedicadas",
-      "Monitoreo de controlador inteligente",
-      "Cuadrilla fija asignada",
-      "SLA de respuesta en 24 h",
+      "Dedicated weekly visits",
+      "Smart controller monitoring",
+      "Assigned crew",
+      "24-hour response SLA",
     ],
   },
 ];
@@ -62,15 +60,15 @@ export function Plans() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
-              Suscripción
+              Subscription
             </p>
             <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-              Planes de mantenimiento recurrente
+              Recurring maintenance plans
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-slate">
-            Elige el ritmo de visitas que necesita tu propiedad. Todos incluyen
-            evidencia fotográfica verificable desde la app móvil.
+            Choose the visit schedule your property needs. Every plan includes
+            verifiable photo evidence from the mobile app.
           </p>
         </div>
 
@@ -128,7 +126,7 @@ export function Plans() {
                     : "border border-border text-primary hover:border-primary"
                 }`}
               >
-                Pagar con tarjeta
+                Pay by card
                 <ArrowRight className="h-4 w-4" />
               </button>
             </motion.article>
@@ -181,13 +179,13 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
       return;
     }
     if (!clientName || !clientEmail || !clientPhone || property.length < 5) {
-      setError("Completa tu nombre, correo, teléfono y dirección");
+      setError("Enter your name, email, phone, and address");
       return;
     }
 
     const amountCents = planCents(plan.price);
     if (amountCents <= 0) {
-      setError("No se pudo calcular el importe del plan");
+      setError("Could not calculate the plan amount");
       return;
     }
 
@@ -200,7 +198,7 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     payload.set("serviceType", "MAINTENANCE");
     payload.set(
       "description",
-      `Plan ${plan.name} ${plan.price}${plan.cadence}. Pago con tarjeta terminada en ${last4}. El personal debe visitar la propiedad para realizar el mantenimiento.`
+      `${plan.name} plan ${plan.price}${plan.cadence}. Card payment ending in ${last4}. Staff will visit the property to complete the maintenance.`
     );
 
     setBusy(true);
@@ -221,8 +219,8 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     } catch (err) {
       setError(
         err instanceof ApiError
-          ? "No se pudo registrar el pago. Intenta de nuevo."
-          : "No se pudo conectar con el servidor"
+          ? "The payment could not be recorded. Try again."
+          : "Could not connect to the server"
       );
     } finally {
       setBusy(false);
@@ -240,7 +238,7 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              Pago con tarjeta
+              Card payment
             </p>
             <h3 id="plan-pay-title" className="mt-1 text-xl font-semibold text-primary">
               Plan {plan.name}
@@ -250,19 +248,19 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               {plan.cadence}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-slate">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-slate">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-3" autoComplete="on">
-            <CheckoutField label="Nombre" name="clientName" autoComplete="name" required />
-            <CheckoutField label="Correo" name="clientEmail" type="email" autoComplete="email" required />
-            <CheckoutField label="Teléfono" name="clientPhone" autoComplete="tel" required />
-            <CheckoutField label="Dirección del trabajo" name="address" autoComplete="street-address" required />
-            <CheckoutField label="Nombre en la tarjeta" name="holderName" autoComplete="cc-name" required />
+            <CheckoutField label="Name" name="clientName" autoComplete="name" required />
+            <CheckoutField label="Email" name="clientEmail" type="email" autoComplete="email" required />
+            <CheckoutField label="Phone" name="clientPhone" autoComplete="tel" required />
+            <CheckoutField label="Job address" name="address" autoComplete="street-address" required />
+            <CheckoutField label="Name on card" name="holderName" autoComplete="cc-name" required />
             <CheckoutField
-              label="Número de tarjeta"
+              label="Card number"
               name="cardNumber"
               inputMode="numeric"
               autoComplete="cc-number"
@@ -271,7 +269,7 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
             />
             <div className="grid grid-cols-2 gap-3">
               <CheckoutField
-                label="Vencimiento"
+                label="Expiration"
                 name="expiry"
                 inputMode="numeric"
                 autoComplete="cc-exp"
@@ -293,7 +291,7 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               disabled={busy}
               className="w-full bg-accent px-5 py-3 text-sm font-medium text-white disabled:opacity-60"
             >
-              {busy ? "Verificando tarjeta…" : `Pagar ${plan.price}`}
+              {busy ? "Checking card…" : `Pay ${plan.price}`}
             </button>
           </form>
       </div>

@@ -134,7 +134,7 @@ export function SignaturePad({
     let signatureDataUrl: string | undefined;
     if (check.data.method === "DRAW") {
       if (!canvasRef.current) {
-        setLocalError("El área de firma no está lista.");
+        setLocalError("The signature area is not ready.");
         return;
       }
       signatureDataUrl = canvasRef.current.toDataURL("image/png");
@@ -165,7 +165,7 @@ export function SignaturePad({
           )}
         >
           <PenTool className="h-3.5 w-3.5" />
-          Firmar con dedo / mouse
+          Sign with finger / mouse
         </button>
         <button
           type="button"
@@ -181,7 +181,7 @@ export function SignaturePad({
           )}
         >
           <Type className="h-3.5 w-3.5" />
-          Escribir nombre
+          Type name
         </button>
       </div>
 
@@ -190,7 +190,7 @@ export function SignaturePad({
           htmlFor="sig-typed-name"
           className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
         >
-          Nombre completo de quien firma
+          Full name of the signer
         </label>
         <input
           id="sig-typed-name"
@@ -198,7 +198,7 @@ export function SignaturePad({
           required
           value={typedName}
           onChange={(e) => setTypedName(e.target.value)}
-          placeholder="Ej. Roberto García"
+          placeholder="e.g. Robert Garcia"
           className="w-full border border-border bg-white px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary"
         />
       </div>
@@ -207,7 +207,7 @@ export function SignaturePad({
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-[0.12em] text-slate">
-              Área de firma (usa tu dedo en pantalla táctil o el cursor)
+              Signature area (use your finger on a touchscreen or the cursor)
             </span>
             <button
               type="button"
@@ -215,7 +215,7 @@ export function SignaturePad({
               className="inline-flex items-center gap-1 text-xs font-medium text-slate transition hover:text-primary"
             >
               <Eraser className="h-3.5 w-3.5" />
-              Limpiar
+              Clear
             </button>
           </div>
           <div className="relative border border-dashed border-primary/50 bg-white">
@@ -229,7 +229,7 @@ export function SignaturePad({
             />
             {!hasStroke && (
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs uppercase tracking-[0.16em] text-slate/50">
-                Firma aquí
+                Sign here
               </span>
             )}
           </div>
@@ -237,10 +237,10 @@ export function SignaturePad({
       ) : (
         <div className="border border-dashed border-primary/40 bg-white px-6 py-8 text-center">
           <p className="text-[11px] uppercase tracking-[0.18em] text-slate">
-            Vista previa de firma electrónica
+            Electronic signature preview
           </p>
           <p className="mt-3 font-serif text-3xl italic text-primary">
-            {typedName.trim() || "Tu Nombre Aquí"}
+            {typedName.trim() || "Your Name Here"}
           </p>
         </div>
       )}
@@ -253,9 +253,9 @@ export function SignaturePad({
           className="mt-0.5 accent-primary"
         />
         <span>
-          Confirmo que he revisado el detalle de servicios, el monto total y los
-          términos del acuerdo, y autorizo electrónicamente a{" "}
-          <strong>Triple G Landscaping and Irrigation LLC</strong> a proceder.
+          I confirm that I have reviewed the service details, the total amount,
+          and the agreement terms, and I electronically authorize{" "}
+          <strong>Triple G Landscaping and Irrigation LLC</strong> to proceed.
         </span>
       </label>
 
@@ -272,7 +272,7 @@ export function SignaturePad({
         disabled={busy}
       >
         <CheckCircle2 className="h-4 w-4" />
-        {busy ? "Registrando firma…" : "Aprobar y firmar contrato"}
+        {busy ? "Recording signature…" : "Approve and sign contract"}
       </Button>
     </form>
   );

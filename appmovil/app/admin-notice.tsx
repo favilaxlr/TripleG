@@ -20,14 +20,14 @@ export default function AdminNoticeScreen() {
           />
         </View>
         <Text className="text-2xl font-semibold text-primary">
-          Panel web requerido
+          Web panel required
         </Text>
         <Text className="mt-3 text-sm leading-5 text-slate">
-          Hola {user?.name}. Las cuentas ADMIN gestionan el CRM desde el sitio
-          web en /admin. Esta app está pensada para CLIENT y TECH.
+          Hi {user?.name}. ADMIN accounts manage the CRM from the website
+          at /admin. This app is intended for CLIENT and TECH.
         </Text>
         <View className="mt-8">
-          <Button label="Cerrar sesión" variant="outline" onPress={logout} />
+          <Button label="Sign out" variant="outline" onPress={logout} />
         </View>
       </View>
     </SafeAreaView>

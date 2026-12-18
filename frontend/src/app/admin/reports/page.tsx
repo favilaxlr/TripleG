@@ -21,24 +21,24 @@ function money(amount: number) {
 }
 
 const proposalMeta: Record<string, { label: string; color: string }> = {
-  SIGNED: { label: "Firmadas", color: "#65A30D" },
-  SENT: { label: "Enviadas", color: "#0EA5E9" },
-  VIEWED: { label: "Vistas", color: "#F59E0B" },
-  DRAFT: { label: "Borradores", color: "#94A3B8" },
-  DECLINED: { label: "Rechazadas", color: "#DC2626" },
-  EXPIRED: { label: "Vencidas", color: "#64748B" },
+  SIGNED: { label: "Signed", color: "#65A30D" },
+  SENT: { label: "Sent", color: "#0EA5E9" },
+  VIEWED: { label: "Viewed", color: "#F59E0B" },
+  DRAFT: { label: "Drafts", color: "#94A3B8" },
+  DECLINED: { label: "Declined", color: "#DC2626" },
+  EXPIRED: { label: "Expired", color: "#64748B" },
 };
 
 const serviceMeta: Record<ServiceCategory, { label: string; color: string }> = {
-  MAINTENANCE: { label: "Poda / Mantenimiento", color: "#0B3B24" },
-  IRRIGATION: { label: "Sistemas de Riego", color: "#0EA5E9" },
-  LANDSCAPING: { label: "Paisajismo", color: "#65A30D" },
+  MAINTENANCE: { label: "Pruning / Maintenance", color: "#0B3B24" },
+  IRRIGATION: { label: "Irrigation Systems", color: "#0EA5E9" },
+  LANDSCAPING: { label: "Landscaping", color: "#65A30D" },
 };
 
 const woMeta: Record<string, { label: string; color: string }> = {
-  COMPLETED: { label: "Completadas", color: "#65A30D" },
-  IN_PROGRESS: { label: "En curso", color: "#0EA5E9" },
-  PENDING: { label: "Pendientes", color: "#F59E0B" },
+  COMPLETED: { label: "Completed", color: "#65A30D" },
+  IN_PROGRESS: { label: "In progress", color: "#0EA5E9" },
+  PENDING: { label: "Pending", color: "#F59E0B" },
 };
 
 // AuthGate + AdminShell are provided by app/admin/layout.tsx
@@ -61,7 +61,7 @@ export default function AdminReportsPage() {
       setError(null);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron cargar reportes"
+        err instanceof Error ? err.message : "Could not load reports"
       );
     } finally {
       setLoading(false);
@@ -128,21 +128,21 @@ export default function AdminReportsPage() {
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Inteligencia Operativa
+            Operations Intelligence
           </p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight text-primary">
-            Reportes y Analítica
+            Reports and Analytics
           </h1>
           <p className="mt-1.5 text-sm text-slate">
-            Distribución de contratos, ingresos por servicio, cumplimiento de
-            cuadrillas y tendencia mensual.
+            Contract distribution, revenue by service, crew
+            completion, and monthly trend.
           </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-2 border border-border bg-white p-3">
           <div>
             <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate">
-              Desde
+              From
             </label>
             <input
               type="date"
@@ -153,7 +153,7 @@ export default function AdminReportsPage() {
           </div>
           <div>
             <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate">
-              Hasta
+              To
             </label>
             <input
               type="date"
@@ -172,7 +172,7 @@ export default function AdminReportsPage() {
                 setTo("");
               }}
             >
-              Limpiar
+              Clear
             </Button>
           )}
           <Button
@@ -183,7 +183,7 @@ export default function AdminReportsPage() {
             disabled={loading}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Actualizar
+            Refresh
           </Button>
         </div>
       </div>
@@ -195,37 +195,37 @@ export default function AdminReportsPage() {
       )}
 
       {loading && !data ? (
-        <p className="text-sm text-slate">Calculando métricas…</p>
+        <p className="text-sm text-slate">Calculating metrics…</p>
       ) : data ? (
         <>
           {/* KPI Summary Strip */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[
               {
-                label: "Ingresos cerrados",
+                label: "Closed revenue",
                 value: money(data.kpis.signedRevenue),
-                sub: `${data.kpis.signedProposals} contratos firmados`,
+                sub: `${data.kpis.signedProposals} signed contracts`,
                 accent: true,
               },
               {
-                label: "Pipeline abierto",
+                label: "Open pipeline",
                 value: money(data.kpis.pipelineAmount),
-                sub: `${data.kpis.totalProposals} propuestas totales`,
+                sub: `${data.kpis.totalProposals} total proposals`,
               },
               {
-                label: "Tasa de cierre",
+                label: "Close rate",
                 value: `${data.kpis.conversionRate}%`,
-                sub: "Firmadas / emitidas",
+                sub: "Signed / issued",
               },
               {
-                label: "Órdenes completadas",
+                label: "Completed orders",
                 value: `${data.kpis.completedWorkOrders} / ${data.kpis.totalWorkOrders}`,
-                sub: `${completionPct}% cumplimiento`,
+                sub: `${completionPct}% completion`,
               },
               {
-                label: "Horas en campo",
+                label: "Field hours",
                 value: `${data.kpis.totalWorkedHours}h`,
-                sub: `vs. ${data.kpis.totalEstimatedHours}h estimadas`,
+                sub: `vs. ${data.kpis.totalEstimatedHours}h estimated`,
               },
             ].map((kpi) => (
               <div
@@ -250,18 +250,18 @@ export default function AdminReportsPage() {
           {/* Donut Charts Grid */}
           <div className="grid gap-5 lg:grid-cols-2">
             <DonutChart
-              title="Estados de Propuestas y Contratos"
-              subtitle="Pasa el cursor o toca cada segmento para ver el porcentaje y monto."
+              title="Proposal and Contract Status"
+              subtitle="Hover or tap each segment to see the percentage and amount."
               slices={proposalSlices}
-              centerLabel="Propuestas"
+              centerLabel="Proposals"
               centerValue={String(data.kpis.totalProposals)}
             />
 
             <DonutChart
-              title="Distribución por Tipo de Servicio"
-              subtitle="Volumen de cotizaciones y monto estimado por categoría."
+              title="Distribution by Service Type"
+              subtitle="Quote volume and estimated amount by category."
               slices={serviceSlices}
-              centerLabel="Cotizaciones"
+              centerLabel="Quotes"
               centerValue={String(data.kpis.totalQuotes)}
             />
           </div>
@@ -269,25 +269,25 @@ export default function AdminReportsPage() {
           {/* Orders Fulfillment Donut + Crew Workload */}
           <div className="grid gap-5 lg:grid-cols-2">
             <DonutChart
-              title="Cumplimiento de Órdenes de Trabajo"
-              subtitle="Estado operativo de visitas asignadas a cuadrillas."
+              title="Work Order Completion"
+              subtitle="Operational status of visits assigned to crews."
               slices={woSlices}
-              centerLabel="Cumplimiento"
+              centerLabel="Completion"
               centerValue={`${completionPct}%`}
             />
 
             <section className="border border-border bg-white p-5">
               <h3 className="text-base font-semibold text-primary">
-                Carga y Desempeño por Cuadrilla / Técnico
+                Workload and Performance by Crew / Technician
               </h3>
               <p className="mt-0.5 text-xs text-slate">
-                Órdenes completadas y horas reales trabajadas frente a lo
-                estimado.
+                Completed orders and actual hours worked compared with
+                the estimate.
               </p>
 
               {data.techWorkload.length === 0 ? (
                 <div className="mt-6 border border-dashed border-border bg-ice/60 px-4 py-10 text-center text-xs text-slate">
-                  No hay técnicos con órdenes registradas en este rango.
+                  No technicians have recorded orders in this range.
                 </div>
               ) : (
                 <div className="mt-5 space-y-4">
@@ -305,7 +305,7 @@ export default function AdminReportsPage() {
                             {t.name}
                           </span>
                           <span className="text-slate">
-                            {t.completedOrders}/{t.totalOrders} OT ({pct}%) ·{" "}
+                            {t.completedOrders}/{t.totalOrders} WO ({pct}%) ·{" "}
                             <strong className="text-accent">{workedH}h</strong>{" "}
                             / {estH}h est.
                           </span>
@@ -326,8 +326,8 @@ export default function AdminReportsPage() {
 
           {/* 6-Month Trend Chart */}
           <TrendBarChart
-            title="Tendencia Mensual: Estimado vs. Cerrado"
-            subtitle="Últimos 6 meses · pasa el cursor o toca cada mes para ver el detalle completo."
+            title="Monthly Trend: Estimated vs. Closed"
+            subtitle="Last 6 months · hover or tap each month to see the full detail."
             data={data.monthlyTrend}
           />
         </>

@@ -109,7 +109,7 @@ function UnifiedLoginInner() {
       }
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : "Credenciales inválidas"
+        err instanceof Error ? err.message : "Invalid credentials"
       );
     } finally {
       setLoading(false);
@@ -147,7 +147,7 @@ function UnifiedLoginInner() {
       router.replace("/portal?welcome=1&tab=payments");
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : "No se pudo crear la cuenta"
+        err instanceof Error ? err.message : "Could not create the account"
       );
     } finally {
       setLoading(false);
@@ -175,17 +175,17 @@ function UnifiedLoginInner() {
         <div className="max-w-md">
           <div className="mb-4 inline-flex items-center gap-2 border border-white/20 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-white/85">
             <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-            Acceso Unificado
+            Unified Access
           </div>
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">
             {mode === "login"
-              ? "Un solo acceso para clientes y administración."
-              : "Crea tu cuenta de cliente en segundos."}
+              ? "One sign-in for clients and administration."
+              : "Create your client account in seconds."}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-white/75">
             {mode === "login"
-              ? "Inicia sesión con tu correo y contraseña. El sistema te dirigirá automáticamente a tu portal de cliente o al panel operativo según tu cuenta."
-              : "Guarda tu dirección, agiliza tus pagos con tarjeta tokenizada, firma propuestas en línea y sigue tus servicios programados."}
+              ? "Sign in with your email and password. The system will automatically take you to your client portal or the operations dashboard based on your account."
+              : "Save your address, speed up card payments with tokenization, sign proposals online, and track your scheduled services."}
           </p>
         </div>
 
@@ -202,7 +202,7 @@ function UnifiedLoginInner() {
             className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-slate transition hover:text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al sitio web
+            Back to website
           </Link>
 
           <div className="border border-border bg-white p-7 sm:p-8">
@@ -227,12 +227,12 @@ function UnifiedLoginInner() {
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-primary">
-                  {mode === "login" ? "Iniciar sesión" : "Registrar una cuenta"}
+                  {mode === "login" ? "Sign in" : "Create an account"}
                 </h1>
                 <p className="text-xs text-slate">
                   {mode === "login"
-                    ? "Ingresa tu correo y contraseña para continuar"
-                    : "Completa tus datos para crear tu perfil de cliente"}
+                    ? "Enter your email and password to continue"
+                    : "Complete your details to create your client profile"}
                 </p>
               </div>
             </div>
@@ -248,7 +248,7 @@ function UnifiedLoginInner() {
                     htmlFor="auth-email"
                     className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Correo electrónico
+                    Email
                   </label>
                   <input
                     id="auth-email"
@@ -260,7 +260,7 @@ function UnifiedLoginInner() {
                       clearField("email");
                     }}
                     aria-invalid={Boolean(fieldErrors.email)}
-                    placeholder="tu@correo.com"
+                    placeholder="you@email.com"
                     className="w-full border border-border bg-ice px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
                   />
                   {fieldErrors.email && (
@@ -275,7 +275,7 @@ function UnifiedLoginInner() {
                     htmlFor="auth-password"
                     className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Contraseña
+                    Password
                   </label>
                   <div className="relative">
                     <input
@@ -295,7 +295,7 @@ function UnifiedLoginInner() {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={
-                        showPassword ? "Ocultar contraseña" : "Ver contraseña"
+                        showPassword ? "Hide password" : "Show password"
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate hover:text-primary"
                     >
@@ -327,9 +327,9 @@ function UnifiedLoginInner() {
                     className="border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs leading-relaxed text-amber-900"
                     role="status"
                   >
-                    Tu cuenta corresponde a un <strong>Técnico (TECH)</strong>.
-                    Inicia sesión desde la aplicación móvil de Triple G para ver
-                    tus rutas, check-in y evidencias en campo.
+                    Your account belongs to a <strong>Technician (TECH)</strong>.
+                    Sign in from the Triple G mobile app to view your routes,
+                    check-in, and field evidence.
                   </div>
                 )}
 
@@ -342,7 +342,7 @@ function UnifiedLoginInner() {
                     disabled={loading}
                   >
                     <LogIn className="h-4 w-4" />
-                    {loading ? "Verificando acceso…" : "Iniciar sesión"}
+                    {loading ? "Verifying access…" : "Sign in"}
                   </Button>
 
                   <Button
@@ -353,7 +353,7 @@ function UnifiedLoginInner() {
                     onClick={() => switchMode("register")}
                   >
                     <UserPlus className="h-4 w-4" />
-                    Registrar una cuenta
+                    Create an account
                   </Button>
                 </div>
               </form>
@@ -368,7 +368,7 @@ function UnifiedLoginInner() {
                     htmlFor="reg-name"
                     className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Nombre completo *
+                    Full name *
                   </label>
                   <input
                     id="reg-name"
@@ -380,7 +380,7 @@ function UnifiedLoginInner() {
                       clearField("name");
                     }}
                     aria-invalid={Boolean(fieldErrors.name)}
-                    placeholder="Ej. María González"
+                    placeholder="e.g. Maria Gonzalez"
                     className="w-full border border-border bg-ice px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
                   />
                   {fieldErrors.name && (
@@ -395,7 +395,7 @@ function UnifiedLoginInner() {
                     htmlFor="reg-email"
                     className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Correo electrónico *
+                    Email *
                   </label>
                   <input
                     id="reg-email"
@@ -407,7 +407,7 @@ function UnifiedLoginInner() {
                       clearField("email");
                     }}
                     aria-invalid={Boolean(fieldErrors.email)}
-                    placeholder="tu@correo.com"
+                    placeholder="you@email.com"
                     className="w-full border border-border bg-ice px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
                   />
                   {fieldErrors.email && (
@@ -422,7 +422,7 @@ function UnifiedLoginInner() {
                     htmlFor="reg-address"
                     className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Dirección de la propiedad *
+                    Property address *
                   </label>
                   <input
                     id="reg-address"
@@ -434,7 +434,7 @@ function UnifiedLoginInner() {
                       clearField("address");
                     }}
                     aria-invalid={Boolean(fieldErrors.address)}
-                    placeholder="Calle, número, ciudad y código postal"
+                    placeholder="Street, number, city, and ZIP code"
                     className="w-full border border-border bg-ice px-3.5 py-2.5 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
                   />
                   {fieldErrors.address && (
@@ -449,7 +449,7 @@ function UnifiedLoginInner() {
                     htmlFor="reg-phone"
                     className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Teléfono (opcional)
+                    Phone (optional)
                   </label>
                   <input
                     id="reg-phone"
@@ -476,7 +476,7 @@ function UnifiedLoginInner() {
                     htmlFor="reg-password"
                     className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate"
                   >
-                    Contraseña (mín. 6 caracteres) *
+                    Password (min. 6 characters) *
                   </label>
                   <div className="relative">
                     <input
@@ -496,7 +496,7 @@ function UnifiedLoginInner() {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={
-                        showPassword ? "Ocultar contraseña" : "Ver contraseña"
+                        showPassword ? "Hide password" : "Show password"
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate hover:text-primary"
                     >
@@ -531,7 +531,7 @@ function UnifiedLoginInner() {
                     disabled={loading}
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    {loading ? "Creando cuenta…" : "Registrar cuenta"}
+                    {loading ? "Creating account…" : "Create account"}
                   </Button>
 
                   <Button
@@ -542,7 +542,7 @@ function UnifiedLoginInner() {
                     onClick={() => switchMode("login")}
                   >
                     <LogIn className="h-4 w-4" />
-                    Ya tengo cuenta · Iniciar sesión
+                    I already have an account · Sign in
                   </Button>
                 </div>
               </form>
@@ -559,7 +559,7 @@ export default function UnifiedLoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-          Cargando acceso…
+          Loading sign-in…
         </div>
       }
     >

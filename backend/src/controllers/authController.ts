@@ -81,7 +81,7 @@ export async function login(req: Request, res: Response): Promise<void> {
 
   if (user.isActive === false) {
     res.status(403).json({
-      message: "Tu cuenta está desactivada. Contacta a un administrador.",
+      message: "Your account is deactivated. Contact an administrator.",
     });
     return;
   }

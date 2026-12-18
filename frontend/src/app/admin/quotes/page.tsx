@@ -26,7 +26,7 @@ export default function AdminQuotesPage() {
       setAssignees(assigneeRes.assignees);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar");
+      setError(err instanceof Error ? err.message : "Could not load");
     }
   }, []);
 
@@ -38,11 +38,11 @@ export default function AdminQuotesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-primary">
-          CRM de cotizaciones
+          Quotes CRM
         </h1>
         <p className="mt-1 text-sm text-slate">
-          Gestiona el pipeline y convierte solicitudes aprobadas en órdenes de
-          trabajo.
+          Manage the pipeline and convert approved requests into work
+          orders.
         </p>
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}

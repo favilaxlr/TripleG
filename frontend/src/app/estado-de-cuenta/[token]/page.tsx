@@ -39,7 +39,7 @@ export default function StatementPage() {
         setError(
           err instanceof ApiError
             ? err.message
-            : "No se pudo cargar el estado de cuenta."
+            : "Could not load the account statement."
         );
       });
     return () => {
@@ -63,11 +63,11 @@ export default function StatementPage() {
           </div>
           <div className="text-right">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-              Estado de cuenta
+              Account statement
             </p>
             <p className="mt-1 text-sm text-slate">
               {statement
-                ? new Date(statement.createdAt).toLocaleDateString("es-MX", {
+                ? new Date(statement.createdAt).toLocaleDateString("en-US", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
@@ -79,20 +79,20 @@ export default function StatementPage() {
 
         {error && <p className="mt-6 text-sm text-red-700">{error}</p>}
         {!statement && !error && (
-          <p className="mt-6 text-sm text-slate">Cargando estado de cuenta…</p>
+          <p className="mt-6 text-sm text-slate">Loading account statement…</p>
         )}
 
         {statement && (
           <div className="mt-6 space-y-6">
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
-                <p className="text-xs uppercase tracking-[0.14em] text-slate">Cliente</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-slate">Client</p>
                 <p className="mt-1 font-medium">{statement.clientName}</p>
                 <p>{statement.clientEmail}</p>
                 <p>{statement.clientPhone}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.14em] text-slate">Propiedad</p>
+                <p className="text-xs uppercase tracking-[0.14em] text-slate">Property</p>
                 <p className="mt-1">{statement.address}</p>
               </div>
             </div>
@@ -100,14 +100,14 @@ export default function StatementPage() {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-primary text-left text-white">
-                  <th className="px-3 py-2 font-semibold">Concepto</th>
-                  <th className="px-3 py-2 text-right font-semibold">Importe</th>
+                  <th className="px-3 py-2 font-semibold">Description</th>
+                  <th className="px-3 py-2 text-right font-semibold">Amount</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td className="border border-[#e5e5e5] px-3 py-3">
-                    Plan de mantenimiento {statement.planName}
+                    Maintenance plan {statement.planName}
                   </td>
                   <td className="border border-[#e5e5e5] px-3 py-3 text-right">
                     {money(statement.amountCents)}
@@ -118,14 +118,14 @@ export default function StatementPage() {
 
             <div className="flex items-end justify-between gap-4 text-sm">
               <p>
-                <span className="text-slate">Tarjeta verificada: </span>
+                <span className="text-slate">Card verified: </span>
                 <span className="font-medium">
                   {brandLabel[statement.brand] || statement.brand} •••• {statement.last4}
                 </span>
               </p>
               <p className="text-right">
                 <span className="block text-xs uppercase tracking-[0.14em] text-slate">
-                  Total pagado
+                  Total paid
                 </span>
                 <span className="text-xl font-semibold text-primary">
                   {money(statement.amountCents)}
@@ -134,12 +134,11 @@ export default function StatementPage() {
             </div>
 
             <p className="border border-primary/20 bg-ice px-4 py-4 text-sm leading-relaxed text-primary">
-              Pago recibido. Nuestro personal visitará tu propiedad en {statement.address} para
-              realizar el trabajo.
+              Payment received. Our team will visit your property at {statement.address} to complete the work.
             </p>
 
             <Link href="/" className="inline-block text-sm font-medium text-primary underline">
-              Volver al inicio
+              Back to home
             </Link>
           </div>
         )}

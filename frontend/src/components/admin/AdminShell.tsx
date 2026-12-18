@@ -24,14 +24,14 @@ import { cn } from "@/lib/utils";
 
 const nav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/quotes", label: "Cotizaciones", icon: FileText },
-  { href: "/admin/proposals", label: "Propuestas", icon: FileSignature },
-  { href: "/admin/schedule", label: "Agenda", icon: Calendar },
-  { href: "/admin/crews", label: "Cuadrillas", icon: HardHat },
-  { href: "/admin/servicios", label: "Servicios", icon: Banknote },
-  { href: "/admin/evidence", label: "Evidencias", icon: Images },
-  { href: "/admin/users", label: "Usuarios", icon: Users },
-  { href: "/admin/reports", label: "Reportes", icon: PieChart },
+  { href: "/admin/quotes", label: "Quotes", icon: FileText },
+  { href: "/admin/proposals", label: "Proposals", icon: FileSignature },
+  { href: "/admin/schedule", label: "Schedule", icon: Calendar },
+  { href: "/admin/crews", label: "Crews", icon: HardHat },
+  { href: "/admin/servicios", label: "Services", icon: Banknote },
+  { href: "/admin/evidence", label: "Evidence", icon: Images },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/reports", label: "Reports", icon: PieChart },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -108,7 +108,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-white">
-                {user?.name || "Administrador"}
+                {user?.name || "Administrator"}
               </p>
               <p className="truncate text-xs text-white/60">
                 {user?.email || "admin@tripleg.com"}
@@ -121,7 +121,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center justify-center gap-1.5 border border-white/20 px-2.5 py-2 text-xs text-white/85 transition hover:border-white hover:text-white"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Sitio
+              Site
             </Link>
             <button
               type="button"
@@ -129,7 +129,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center justify-center gap-1.5 border border-white/20 px-2.5 py-2 text-xs text-white/85 transition hover:border-white hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Salir
+              Sign out
             </button>
           </div>
         </div>
@@ -156,7 +156,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                aria-label="Cerrar menú"
+                aria-label="Close menu"
                 className="p-1 text-white/80 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -193,7 +193,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className="flex w-full items-center justify-center gap-2 border border-white/25 py-2 text-xs text-white"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Cerrar sesión
+                Sign out
               </button>
             </div>
           </aside>
@@ -207,14 +207,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              aria-label="Abrir navegación"
+              aria-label="Open navigation"
               className="border border-border p-2 text-primary lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-slate">
-                Panel Operativo
+                Operations Panel
               </p>
               <p className="text-sm font-semibold text-primary">
                 {activeNav.label}
@@ -227,7 +227,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               href="/"
               className="hidden items-center gap-1.5 border border-border px-3 py-1.5 text-xs font-medium text-slate transition hover:border-primary hover:text-primary sm:inline-flex"
             >
-              Ver sitio web
+              View website
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <div className="flex h-8 w-8 items-center justify-center bg-primary text-xs font-semibold text-white lg:hidden">

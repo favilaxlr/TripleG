@@ -45,7 +45,7 @@ export default function TechOrderDetailScreen() {
       setNotes(workOrder.techNotes || "");
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar");
+      setError(err instanceof Error ? err.message : "Could not load");
     }
   }, [token, id]);
 
@@ -58,7 +58,7 @@ export default function TechOrderDetailScreen() {
   async function captureLocation() {
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== "granted") {
-      setError("Permiso de ubicación denegado");
+      setError("Location permission denied");
       return;
     }
     const position = await Location.getCurrentPositionAsync({});
@@ -80,7 +80,7 @@ export default function TechOrderDetailScreen() {
       const { workOrder } = await api.checkIn(token, id);
       setOrder(workOrder);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Check-in fallido");
+      setError(err instanceof Error ? err.message : "Check-in failed");
     } finally {
       setBusy(false);
     }
@@ -94,7 +94,7 @@ export default function TechOrderDetailScreen() {
       const { workOrder } = await api.checkOut(token, id, notes);
       setOrder(workOrder);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Check-out fallido");
+      setError(err instanceof Error ? err.message : "Check-out failed");
     } finally {
       setBusy(false);
     }
@@ -110,7 +110,7 @@ export default function TechOrderDetailScreen() {
         : await api.startWorkTimer(token, id);
       setOrder(res.workOrder);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error de cronómetro");
+      setError(err instanceof Error ? err.message : "Timer error");
     } finally {
       setBusy(false);
     }
@@ -163,7 +163,7 @@ export default function TechOrderDetailScreen() {
       } else {
         const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!lib.granted) {
-          setError("Se necesita permiso de cámara o galería");
+          setError("Camera or photo library permission is required");
           return;
         }
         const picked = await ImagePicker.launchImageLibraryAsync({
@@ -186,7 +186,7 @@ export default function TechOrderDetailScreen() {
       const { workOrder } = await api.uploadWorkPhotos(token, id, kind, form);
       setOrder(workOrder);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload fallido");
+      setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setBusy(false);
     }
@@ -194,9 +194,9 @@ export default function TechOrderDetailScreen() {
 
   if (!order) {
     return (
-      <Screen title="Orden">
+      <Screen title="Work order">
         <Text className="text-sm text-slate">
-          {error || "Cargando orden…"}
+          {error || "Loading work order…"}
         </Text>
       </Screen>
     );
@@ -222,7 +222,7 @@ export default function TechOrderDetailScreen() {
     .join(":");
 
   return (
-    <Screen title={order.title || "Orden de trabajo"}>
+    <Screen title={order.title || "Work order"}>
       {error ? <Text className="mb-3 text-sm text-red-700">{error}</Text> : null}
 
       <Card>
@@ -230,24 +230,24 @@ export default function TechOrderDetailScreen() {
           {order.status}
         </Text>
         <Text className="mt-2 text-sm text-slate">
-          Cliente: {personName(order.clientId)}
+          Client: {personName(order.clientId)}
         </Text>
-        <Text className="mt-1 text-sm text-slate">{address || "Sin dirección"}</Text>
+        <Text className="mt-1 text-sm text-slate">{address || "No address"}</Text>
         <Text className="mt-2 text-xs text-primary">
-          Tiempo trabajado: {totalWorked} min / Est. {estMins} min
-          {activeEntry ? ` · En curso (${liveHms})` : ""}
+          Time worked: {totalWorked} min / Est. {estMins} min
+          {activeEntry ? ` · In progress (${liveHms})` : ""}
         </Text>
         {coords ? (
           <Text className="mt-2 text-xs text-slate">GPS: {coords}</Text>
         ) : null}
         {order.checkedInAt ? (
           <Text className="mt-2 text-xs text-slate">
-            Check-in: {new Date(order.checkedInAt).toLocaleString("es-US")}
+            Check-in: {new Date(order.checkedInAt).toLocaleString("en-US")}
           </Text>
         ) : null}
         {order.checkedOutAt ? (
           <Text className="mt-1 text-xs text-slate">
-            Check-out: {new Date(order.checkedOutAt).toLocaleString("es-US")}
+            Check-out: {new Date(order.checkedOutAt).toLocaleString("en-US")}
           </Text>
         ) : null}
       </Card>
@@ -275,14 +275,14 @@ export default function TechOrderDetailScreen() {
         <View className="mt-2 flex-row gap-2">
           <View className="flex-1">
             <Button
-              label="Llamar cliente"
+              label="Call client"
               variant="outline"
               onPress={() => callPhone(phone)}
             />
           </View>
           <View className="flex-1">
             <Button
-              label='WhatsApp "En camino"'
+              label='WhatsApp "On the way"'
               variant="outline"
               onPress={() =>
                 openWhatsAppEnCamino(phone, clientName, order.title)
@@ -316,7 +316,7 @@ export default function TechOrderDetailScreen() {
       {order.status !== "COMPLETED" ? (
         <View className="mt-2">
           <Button
-            label={activeEntry ? "Pausar cronómetro" : "Reanudar cronómetro"}
+            label={activeEntry ? "Pause timer" : "Resume timer"}
             variant="outline"
             onPress={toggleTimer}
             loading={busy}
@@ -328,21 +328,21 @@ export default function TechOrderDetailScreen() {
         <Card>
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="text-sm font-medium text-primary">
-              Evidencia fotográfica
+              Photo evidence
             </Text>
             <Pressable
               onPress={() => setDataSaver((v) => !v)}
               className="border border-border bg-ice px-2.5 py-1"
             >
               <Text className="text-[11px] font-medium text-primary">
-                Ahorro datos: {dataSaver ? "ON" : "OFF"}
+                Data saver: {dataSaver ? "ON" : "OFF"}
               </Text>
             </Pressable>
           </View>
           <View className="flex-row gap-2">
             <View className="flex-1">
               <Button
-                label="Foto Antes"
+                label="Before photo"
                 variant="outline"
                 onPress={() => uploadPhotos("before")}
                 loading={busy}
@@ -350,7 +350,7 @@ export default function TechOrderDetailScreen() {
             </View>
             <View className="flex-1">
               <Button
-                label="Foto Después"
+                label="After photo"
                 variant="outline"
                 onPress={() => uploadPhotos("after")}
                 loading={busy}
@@ -358,15 +358,15 @@ export default function TechOrderDetailScreen() {
             </View>
           </View>
 
-          <PhotoGrid label="Antes" photos={order.beforePhotos || []} />
-          <PhotoGrid label="Después" photos={order.afterPhotos || []} />
+          <PhotoGrid label="Before" photos={order.beforePhotos || []} />
+          <PhotoGrid label="After" photos={order.afterPhotos || []} />
         </Card>
       </View>
 
       <View className="mt-4">
         <Card>
           <Text className="mb-2 text-sm font-medium text-primary">
-            Notas del técnico
+            Technician notes
           </Text>
           <TextInput
             value={notes}
@@ -374,7 +374,7 @@ export default function TechOrderDetailScreen() {
             multiline
             numberOfLines={4}
             className="min-h-[96px] border border-border px-3 py-2.5 text-sm text-carbon"
-            placeholder="Observaciones del trabajo…"
+            placeholder="Job notes…"
             placeholderTextColor={colors.slate}
             textAlignVertical="top"
           />
@@ -402,7 +402,7 @@ function PhotoGrid({ label, photos }: { label: string; photos: string[] }) {
           ))}
         </View>
       ) : (
-        <Text className="text-sm text-slate">Sin fotos</Text>
+        <Text className="text-sm text-slate">No photos</Text>
       )}
     </View>
   );

@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "TRIPLE G | Landscaping and Irrigation",
   description:
-    "Ingeniería en riego y paisajismo residencial/comercial — Triple G Landscaping and Irrigation LLC",
+    "Residential and commercial irrigation and landscaping — Triple G Landscaping and Irrigation LLC",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >

@@ -40,7 +40,7 @@ export default function ClientRequestScreen() {
     if (!perm.granted) {
       const library = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!library.granted) {
-        setError("Se necesita permiso de cámara o galería");
+        setError("Camera or photo library permission is required");
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -63,7 +63,7 @@ export default function ClientRequestScreen() {
     const effectiveAddress = address.trim() || user.address || "";
     const effectiveDescription =
       mode === "LEAK"
-        ? `REPORTE DE FUGA: ${description.trim() || "Fuga en aspersor"}`
+        ? `LEAK REPORT: ${description.trim() || "Sprinkler leak"}`
         : description.trim();
 
     const check = validateWithSchema(clientRequestSchema, {
@@ -101,13 +101,13 @@ export default function ClientRequestScreen() {
       await api.createQuote(token, form);
       setMessage(
         mode === "LEAK"
-          ? "Fuga reportada. Un técnico te contactará pronto."
-          : "Solicitud enviada correctamente."
+          ? "Leak reported. A technician will contact you soon."
+          : "Request sent successfully."
       );
       setDescription("");
       setPhoto(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo enviar");
+      setError(err instanceof Error ? err.message : "Could not send");
     } finally {
       setLoading(false);
     }
@@ -115,14 +115,14 @@ export default function ClientRequestScreen() {
 
   return (
     <Screen
-      title="Solicitar servicio"
-      subtitle="Pide una visita o reporta una fuga en un aspersor con foto."
+      title="Request service"
+      subtitle="Request a visit or report a sprinkler leak with a photo."
     >
       <View className="mb-4 flex-row gap-2">
         {(
           [
-            ["SERVICE", "Servicio"],
-            ["LEAK", "Reportar fuga"],
+            ["SERVICE", "Service"],
+            ["LEAK", "Report leak"],
           ] as const
         ).map(([value, label]) => (
           <Pressable
@@ -149,9 +149,9 @@ export default function ClientRequestScreen() {
           <View className="mb-4 flex-row flex-wrap gap-2">
             {(
               [
-                ["MAINTENANCE", "Poda"],
-                ["IRRIGATION", "Riego"],
-                ["LANDSCAPING", "Paisajismo"],
+                ["MAINTENANCE", "Maintenance"],
+                ["IRRIGATION", "Irrigation"],
+                ["LANDSCAPING", "Landscaping"],
               ] as const
             ).map(([value, label]) => (
               <Pressable
@@ -169,7 +169,7 @@ export default function ClientRequestScreen() {
           </View>
         ) : null}
 
-        <Text className="mb-1.5 text-sm text-slate">Dirección</Text>
+        <Text className="mb-1.5 text-sm text-slate">Address</Text>
         <TextInput
           value={address}
           onChangeText={setAddress}
@@ -185,7 +185,7 @@ export default function ClientRequestScreen() {
           </Text>
         ) : null}
 
-        <Text className="mb-1.5 mt-4 text-sm text-slate">Descripción</Text>
+        <Text className="mb-1.5 mt-4 text-sm text-slate">Description</Text>
         <TextInput
           value={description}
           onChangeText={setDescription}
@@ -197,8 +197,8 @@ export default function ClientRequestScreen() {
           }}
           placeholder={
             mode === "LEAK"
-              ? "Ej. Aspersor zona frontal goteando"
-              : "Describe lo que necesitas"
+              ? "e.g. Front-yard sprinkler dripping"
+              : "Describe what you need"
           }
           placeholderTextColor={colors.slate}
           textAlignVertical="top"
@@ -211,7 +211,7 @@ export default function ClientRequestScreen() {
 
         <View className="mt-4">
           <Button
-            label={photo ? "Cambiar foto" : "Tomar / elegir foto"}
+            label={photo ? "Change photo" : "Take / choose photo"}
             variant="outline"
             onPress={pickPhoto}
           />
@@ -233,7 +233,7 @@ export default function ClientRequestScreen() {
 
         <View className="mt-4">
           <Button
-            label="Enviar"
+            label="Send"
             variant="accent"
             onPress={submit}
             loading={loading}

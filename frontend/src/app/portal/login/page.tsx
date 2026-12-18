@@ -11,7 +11,7 @@ export default function PortalLoginRedirectPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-      Redirigiendo a Iniciar sesión…
+      Redirecting to sign in…
     </div>
   );
 }

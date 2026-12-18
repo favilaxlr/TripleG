@@ -164,7 +164,7 @@ export async function adminReports(
       const tid = String(assigned._id);
       const entry = techMap.get(tid) || {
         techId: tid,
-        name: assigned.name || "Técnico",
+        name: assigned.name || "Technician",
         totalOrders: 0,
         completedOrders: 0,
         workedMinutes: 0,

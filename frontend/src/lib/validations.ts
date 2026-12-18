@@ -22,7 +22,7 @@ export function validateWithSchema<T extends z.ZodType>(
   return {
     success: false,
     fieldErrors,
-    firstError: parsed.error.issues[0]?.message || "Revisa los campos marcados",
+    firstError: parsed.error.issues[0]?.message || "Check the highlighted fields",
   };
 }
 
@@ -30,17 +30,17 @@ const emailField = z
   .string()
   .trim()
   .toLowerCase()
-  .min(1, "El correo electrónico es obligatorio")
-  .email("Ingresa un correo electrónico válido")
-  .max(160, "El correo es demasiado largo");
+  .min(1, "Email is required")
+  .email("Enter a valid email")
+  .max(160, "Email is too long");
 
 const optionalPhoneField = z
   .string()
   .trim()
-  .max(40, "Teléfono demasiado largo")
+  .max(40, "Phone number is too long")
   .refine(
     (v) => v === "" || /^[+\d\s().-]{7,40}$/.test(v),
-    "Ingresa un número de teléfono válido"
+    "Enter a valid phone number"
   );
 
 // --- 1. Auth & Profile ---
@@ -48,39 +48,39 @@ export const loginSchema = z.object({
   email: emailField,
   password: z
     .string()
-    .min(1, "Ingresa tu contraseña")
-    .max(128, "Contraseña demasiado larga"),
+    .min(1, "Enter your password")
+    .max(128, "Password is too long"),
 });
 
 export const registerSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Ingresa tu nombre completo (mín. 2 caracteres)")
-    .max(120, "Nombre demasiado largo"),
+    .min(2, "Enter your full name (at least 2 characters)")
+    .max(120, "Name is too long"),
   email: emailField,
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa la dirección de tu propiedad")
-    .max(240, "Dirección demasiado larga"),
+    .min(5, "Enter your property address")
+    .max(240, "Address is too long"),
   phone: optionalPhoneField.optional().default(""),
   password: z
     .string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres")
-    .max(128, "Contraseña demasiado larga"),
+    .min(6, "Password must be at least 6 characters")
+    .max(128, "Password is too long"),
 });
 
 export const updateProfileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120),
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa una dirección válida")
+    .min(5, "Enter a valid address")
     .max(240),
   phone: optionalPhoneField.optional().default(""),
 });
@@ -90,29 +90,29 @@ export const createQuoteSchema = z.object({
   clientName: z
     .string()
     .trim()
-    .min(2, "Ingresa tu nombre completo")
+    .min(2, "Enter your full name")
     .max(120),
   clientEmail: emailField,
   clientPhone: z
     .string()
     .trim()
-    .min(7, "Ingresa un teléfono válido")
+    .min(7, "Enter a valid phone number")
     .max(40)
-    .regex(/^[+\d\s().-]+$/, "Formato de teléfono inválido"),
+    .regex(/^[+\d\s().-]+$/, "Invalid phone format"),
   yardSize: z.string().trim().max(80).optional().default(""),
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa la dirección de la propiedad")
+    .min(5, "Enter the property address")
     .max(240),
   serviceType: z.enum(["IRRIGATION", "LANDSCAPING", "MAINTENANCE"], {
-    message: "Selecciona un tipo de servicio válido",
+    message: "Select a valid service type",
   }),
   description: z
     .string()
     .trim()
-    .min(10, "Describe brevemente el proyecto (mín. 10 caracteres)")
-    .max(2000, "Descripción demasiado larga"),
+    .min(10, "Briefly describe the project (at least 10 characters)")
+    .max(2000, "Description is too long"),
 });
 
 export const convertQuoteSchema = z.object({
@@ -122,14 +122,14 @@ export const convertQuoteSchema = z.object({
     .trim()
     .refine(
       (v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v),
-      "Fecha inválida"
+      "Invalid date"
     ),
   price: z
     .string()
     .trim()
     .refine(
       (v) => v === "" || (!Number.isNaN(Number(v)) && Number(v) >= 0),
-      "El precio debe ser un número mayor o igual a 0"
+      "Price must be a number greater than or equal to 0"
     ),
 });
 
@@ -138,15 +138,15 @@ export const proposalLineItemSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(2, "Describe el concepto")
+    .min(2, "Describe the line item")
     .max(300),
   quantity: z.coerce
-    .number({ message: "Cantidad inválida" })
-    .positive("Debe ser mayor a 0")
+    .number({ message: "Invalid quantity" })
+    .positive("Must be greater than 0")
     .max(10_000),
   unitPrice: z.coerce
-    .number({ message: "Precio inválido" })
-    .min(0, "No puede ser negativo")
+    .number({ message: "Invalid price" })
+    .min(0, "Cannot be negative")
     .max(1_000_000),
 });
 
@@ -154,40 +154,40 @@ export const createProposalSchema = z.object({
   clientName: z
     .string()
     .trim()
-    .min(2, "Nombre del cliente requerido")
+    .min(2, "Client name is required")
     .max(120),
   clientEmail: emailField,
   clientPhone: optionalPhoneField.optional().default(""),
   address: z
     .string()
     .trim()
-    .min(5, "Dirección de la propiedad requerida")
+    .min(5, "Property address is required")
     .max(240),
   title: z
     .string()
     .trim()
-    .min(3, "Título de la propuesta requerido")
+    .min(3, "Proposal title is required")
     .max(180),
   summary: z.string().trim().max(1000).optional().default(""),
   taxRate: z.coerce
-    .number({ message: "Impuesto inválido" })
-    .min(0, "Mínimo 0%")
-    .max(100, "Máximo 100%"),
+    .number({ message: "Invalid tax" })
+    .min(0, "Minimum 0%")
+    .max(100, "Maximum 100%"),
   validUntil: z
     .string()
     .trim()
     .refine(
       (v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v),
-      "Fecha de vigencia inválida"
+      "Invalid expiration date"
     ),
   terms: z
     .string()
     .trim()
-    .min(10, "Incluye los términos del acuerdo (mín. 10 caracteres)")
+    .min(10, "Include the agreement terms (at least 10 characters)")
     .max(4000),
   items: z
     .array(proposalLineItemSchema)
-    .min(1, "Agrega al menos una partida con precio"),
+    .min(1, "Add at least one priced line item"),
 });
 
 export const signProposalSchema = z
@@ -196,41 +196,41 @@ export const signProposalSchema = z
     typedName: z
       .string()
       .trim()
-      .min(2, "Escribe tu nombre completo (mín. 2 caracteres)")
+      .min(2, "Enter your full name (at least 2 characters)")
       .max(120),
     acceptedTerms: z.literal(true, {
-      message: "Debes aceptar los términos y el monto total para firmar",
+      message: "You must accept the terms and the total amount to sign",
     }),
     hasStroke: z.boolean(),
   })
   .refine((d) => d.method !== "DRAW" || d.hasStroke, {
     message:
-      "Dibuja tu firma en el recuadro o cambia a la opción 'Escribir nombre'",
+      "Draw your signature in the box or switch to 'Type name'",
     path: ["signature"],
   });
 
 // --- 4. Work Orders & Schedule ---
 export const createWorkOrderSchema = z.object({
-  clientId: z.string().trim().min(1, "Selecciona un cliente"),
+  clientId: z.string().trim().min(1, "Select a client"),
   assignedTechId: z.string().trim().optional().default(""),
   title: z
     .string()
     .trim()
-    .min(3, "Ingresa un título para el trabajo")
+    .min(3, "Enter a job title")
     .max(180),
   date: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Selecciona una fecha válida"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid date"),
   time: z
     .string()
     .trim()
-    .regex(/^\d{2}:\d{2}$/, "Selecciona una hora válida"),
+    .regex(/^\d{2}:\d{2}$/, "Select a valid time"),
   duration: z.coerce
     .number()
     .int()
-    .min(15, "Duración mínima 15 min")
-    .max(1440, "Duración máxima 24 h"),
+    .min(15, "Minimum duration is 15 min")
+    .max(1440, "Maximum duration is 24 h"),
   address: z.string().trim().max(240).optional().default(""),
 });
 
@@ -239,7 +239,7 @@ export const stripeHolderSchema = z.object({
   holderName: z
     .string()
     .trim()
-    .min(2, "Ingresa el nombre del titular de la tarjeta")
+    .min(2, "Enter the cardholder name")
     .max(120),
 });
 
@@ -248,19 +248,19 @@ export const sandboxCardSchema = z
     holderName: z
       .string()
       .trim()
-      .min(2, "Ingresa el nombre del titular")
+      .min(2, "Enter the cardholder name")
       .max(120),
     cardNumber: z
       .string()
       .transform((v) => v.replace(/\D/g, ""))
       .refine(
         (digits) => digits.length >= 13 && digits.length <= 16,
-        "Ingresa un número de tarjeta de prueba de 13 a 16 dígitos"
+        "Enter a 13- to 16-digit card number"
       ),
     expiry: z
       .string()
       .trim()
-      .regex(/^\d{2}\s*\/\s*\d{2,4}$/, "Usa el formato MM/AA"),
+      .regex(/^\d{2}\s*\/\s*\d{2,4}$/, "Use the MM/YY format"),
   })
   .superRefine((data, ctx) => {
     const match = data.expiry.match(/^(\d{2})\s*\/\s*(\d{2,4})$/);
@@ -273,7 +273,7 @@ export const sandboxCardSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["expiry"],
-        message: "El mes debe estar entre 01 y 12",
+        message: "Month must be between 01 and 12",
       });
       return;
     }
@@ -284,27 +284,27 @@ export const sandboxCardSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["expiry"],
-        message: "La tarjeta está vencida",
+        message: "The card is expired",
       });
     }
   });
 
 // --- 6. Admin Quote CRUD & Users CRUD ---
 export const adminQuoteSchema = z.object({
-  clientName: z.string().trim().min(2, "Nombre del cliente obligatorio").max(120),
+  clientName: z.string().trim().min(2, "Client name is required").max(120),
   clientEmail: emailField,
   clientPhone: z
     .string()
     .trim()
-    .min(7, "Ingresa un teléfono válido")
+    .min(7, "Enter a valid phone number")
     .max(40),
-  address: z.string().trim().min(5, "Dirección obligatoria").max(240),
+  address: z.string().trim().min(5, "Address is required").max(240),
   serviceType: z.enum(["MAINTENANCE", "IRRIGATION", "LANDSCAPING"]),
   yardSize: z.string().trim().max(80).optional().default(""),
   description: z
     .string()
     .trim()
-    .min(5, "Describe el trabajo (mín. 5 caracteres)")
+    .min(5, "Describe the work (at least 5 characters)")
     .max(2000),
   estimatedPrice: z
     .string()
@@ -313,7 +313,7 @@ export const adminQuoteSchema = z.object({
     .default("")
     .refine(
       (v) => v === "" || (!Number.isNaN(Number(v)) && Number(v) >= 0),
-      "Ingresa un monto válido (>= 0)"
+      "Enter a valid amount (>= 0)"
     ),
   status: z.enum(["NEW", "VISITED", "QUOTED", "APPROVED"]),
 });
@@ -322,12 +322,12 @@ export const adminCreateUserSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120),
   email: emailField,
   password: z
     .string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres")
+    .min(6, "Password must be at least 6 characters")
     .max(128),
   role: z.enum(["ADMIN", "TECH", "CLIENT"]),
   phone: optionalPhoneField.optional().default(""),
@@ -339,7 +339,7 @@ export const adminUpdateUserSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120),
   email: emailField,
   password: z
@@ -348,7 +348,7 @@ export const adminUpdateUserSchema = z.object({
     .default("")
     .refine(
       (v) => v === "" || v.length >= 6,
-      "La nueva contraseña debe tener al menos 6 caracteres"
+      "The new password must be at least 6 characters"
     ),
   role: z.enum(["ADMIN", "TECH", "CLIENT"]),
   phone: optionalPhoneField.optional().default(""),
@@ -361,7 +361,7 @@ export const crewFormSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre de la cuadrilla es obligatorio")
+    .min(2, "Crew name is required")
     .max(120),
   code: z.string().trim().max(24).optional().default(""),
   specialty: z.enum(["IRRIGATION", "LANDSCAPING", "MAINTENANCE", "GENERAL"]),

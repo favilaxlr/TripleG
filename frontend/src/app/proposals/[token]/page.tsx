@@ -27,12 +27,12 @@ import { getStoredUser, getToken } from "@/lib/auth";
 import type { Proposal, ProposalStatus, User } from "@/lib/types";
 
 const statusLabel: Record<ProposalStatus, string> = {
-  DRAFT: "Borrador",
-  SENT: "Pendiente de firma",
-  VIEWED: "En revisión",
-  SIGNED: "Contrato firmado",
-  DECLINED: "Rechazada",
-  EXPIRED: "Expirada",
+  DRAFT: "Draft",
+  SENT: "Awaiting signature",
+  VIEWED: "Under review",
+  SIGNED: "Contract signed",
+  DECLINED: "Declined",
+  EXPIRED: "Expired",
 };
 
 const statusStyle: Record<ProposalStatus, string> = {
@@ -85,7 +85,7 @@ export default function PublicProposalPage() {
       setProposal(res.proposal);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se encontró esta propuesta"
+        err instanceof Error ? err.message : "This proposal was not found"
       );
     } finally {
       setLoading(false);
@@ -106,7 +106,7 @@ export default function PublicProposalPage() {
       setProposal(res.proposal);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo registrar la firma"
+        err instanceof Error ? err.message : "Could not record the signature"
       );
     } finally {
       setBusy(false);
@@ -125,7 +125,7 @@ export default function PublicProposalPage() {
       setProposal(res.proposal);
       setShowDecline(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al rechazar");
+      setError(err instanceof Error ? err.message : "Could not decline");
     } finally {
       setBusy(false);
     }
@@ -134,7 +134,7 @@ export default function PublicProposalPage() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-        Cargando propuesta comercial…
+        Loading commercial proposal…
       </div>
     );
   }
@@ -145,16 +145,16 @@ export default function PublicProposalPage() {
         <div className="w-full max-w-md border border-border bg-white p-8 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-amber-600" />
           <h1 className="mt-3 text-lg font-semibold text-primary">
-            Propuesta no disponible
+            Proposal unavailable
           </h1>
           <p className="mt-2 text-sm text-slate">
-            {error || "El enlace puede ser inválido o haber expirado."}
+            {error || "The link may be invalid or expired."}
           </p>
           <Link
             href="/"
             className="mt-6 inline-block bg-primary px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white"
           >
-            Ir al inicio
+            Go to home
           </Link>
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function PublicProposalPage() {
             className="text-xs font-medium uppercase tracking-[0.14em] text-slate hover:text-primary"
           >
             {isStaff
-              ? "← Volver a Propuestas (Admin)"
+              ? "← Back to Proposals (Admin)"
               : "← Triple G Landscaping and Irrigation LLC"}
           </Link>
           <div className="flex items-center gap-2">
@@ -191,12 +191,12 @@ export default function PublicProposalPage() {
                 {copiedLink ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-accent" />
-                    Enlace copiado
+                    Link copied
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5" />
-                    Copiar enlace para el cliente
+                    Copy link for the client
                   </>
                 )}
               </button>
@@ -207,7 +207,7 @@ export default function PublicProposalPage() {
               className="inline-flex items-center gap-1.5 border border-border bg-white px-3.5 py-2 text-xs font-medium text-primary transition hover:border-primary"
             >
               <Printer className="h-3.5 w-3.5" />
-              Imprimir / Guardar PDF
+              Print / Save PDF
             </button>
           </div>
         </div>
@@ -217,10 +217,10 @@ export default function PublicProposalPage() {
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 shrink-0 text-amber-700" />
               <p>
-                <strong>Vista previa de administrador.</strong> Esta página es la
-                que ve <strong>{proposal.clientName}</strong> para revisar y
-                firmar la propuesta. Comparte el enlace para que el cliente
-                firme desde su dispositivo.
+                <strong>Administrator preview.</strong> This page is what{" "}
+                <strong>{proposal.clientName}</strong> sees to review and sign
+                the proposal. Share the link so the client can sign from their
+                device.
               </p>
             </div>
           </div>
@@ -242,7 +242,7 @@ export default function PublicProposalPage() {
               </span>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
-                  Propuesta y Contrato de Servicio
+                  Service Proposal and Contract
                 </p>
                 <h1 className="mt-0.5 text-xl font-semibold tracking-tight sm:text-2xl">
                   {proposal.proposalNumber}
@@ -257,8 +257,8 @@ export default function PublicProposalPage() {
                 {statusLabel[proposal.status]}
               </span>
               <p className="mt-2 text-xs text-white/75 print:text-slate">
-                Emitida:{" "}
-                {new Date(proposal.createdAt).toLocaleDateString("es-US", {
+                Issued:{" "}
+                {new Date(proposal.createdAt).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                   day: "numeric",
@@ -271,7 +271,7 @@ export default function PublicProposalPage() {
           <div className="grid gap-6 border-b border-border p-6 sm:grid-cols-2 sm:p-8">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate">
-                Preparado para
+                Prepared for
               </p>
               <p className="mt-1.5 text-base font-semibold text-primary">
                 {proposal.clientName}
@@ -288,7 +288,7 @@ export default function PublicProposalPage() {
 
             <div className="sm:text-right">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate">
-                Proyecto
+                Project
               </p>
               <p className="mt-1.5 text-base font-semibold text-primary">
                 {proposal.title}
@@ -299,8 +299,8 @@ export default function PublicProposalPage() {
               {proposal.validUntil && (
                 <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate">
                   <Calendar className="h-3.5 w-3.5 text-accent" />
-                  Válida hasta:{" "}
-                  {new Date(proposal.validUntil).toLocaleDateString("es-US", {
+                  Valid until:{" "}
+                  {new Date(proposal.validUntil).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
@@ -313,19 +313,19 @@ export default function PublicProposalPage() {
           {/* Line Items Table */}
           <div className="p-6 sm:p-8">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              Desglose económico del servicio
+              Service cost breakdown
             </p>
             <div className="overflow-x-auto border border-border">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-ice text-[11px] uppercase tracking-[0.14em] text-slate">
-                    <th className="px-4 py-3 font-semibold">Concepto</th>
-                    <th className="px-4 py-3 text-right font-semibold">Cant.</th>
+                    <th className="px-4 py-3 font-semibold">Description</th>
+                    <th className="px-4 py-3 text-right font-semibold">Qty.</th>
                     <th className="px-4 py-3 text-right font-semibold">
-                      Precio unit.
+                      Unit price
                     </th>
                     <th className="px-4 py-3 text-right font-semibold">
-                      Importe
+                      Amount
                     </th>
                   </tr>
                 </thead>
@@ -359,12 +359,12 @@ export default function PublicProposalPage() {
                 </div>
                 {proposal.taxRate > 0 && (
                   <div className="flex justify-between text-slate">
-                    <dt>Impuestos ({proposal.taxRate}%)</dt>
+                    <dt>Tax ({proposal.taxRate}%)</dt>
                     <dd>{money(proposal.taxAmount, proposal.currency)}</dd>
                   </div>
                 )}
                 <div className="flex items-center justify-between border-t border-primary/20 pt-3 text-lg font-semibold text-primary">
-                  <dt>Total del Contrato</dt>
+                  <dt>Contract Total</dt>
                   <dd className="text-accent">
                     {money(proposal.total, proposal.currency)}
                   </dd>
@@ -376,7 +376,7 @@ export default function PublicProposalPage() {
           {/* Contract Terms */}
           <div className="border-t border-border bg-ice/60 p-6 sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-              Términos y condiciones del acuerdo
+              Agreement terms and conditions
             </p>
             <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate">
               {proposal.terms}
@@ -397,12 +397,12 @@ export default function PublicProposalPage() {
                   <CheckCircle2 className="h-6 w-6 shrink-0 text-accent" />
                   <div>
                     <p className="font-semibold">
-                      Acuerdo firmado y respaldado electrónicamente
+                      Agreement signed and stored electronically
                     </p>
                     <p className="text-xs text-slate">
-                      Firmado el{" "}
+                      Signed on{" "}
                       {new Date(proposal.signature.signedAt).toLocaleString(
-                        "es-US",
+                        "en-US",
                         { dateStyle: "long", timeStyle: "short" }
                       )}
                     </p>
@@ -412,7 +412,7 @@ export default function PublicProposalPage() {
                 <div className="grid gap-6 border border-border bg-ice p-6 sm:grid-cols-2">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate">
-                      Firma del cliente
+                      Client signature
                     </p>
                     <div className="mt-3 flex min-h-[110px] items-center justify-center border border-border bg-white p-4">
                       {proposal.signature.method === "DRAW" &&
@@ -420,7 +420,7 @@ export default function PublicProposalPage() {
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={mediaUrl(proposal.signature.signatureImage)}
-                          alt={`Firma de ${proposal.signature.typedName}`}
+                          alt={`Signature of ${proposal.signature.typedName}`}
                           className="max-h-24 w-auto object-contain"
                         />
                       ) : (
@@ -433,38 +433,38 @@ export default function PublicProposalPage() {
                       {proposal.signature.typedName}
                     </p>
                     <p className="text-xs text-slate">
-                      Método:{" "}
+                      Method:{" "}
                       {proposal.signature.method === "DRAW"
-                        ? "Firma trazada en pantalla"
-                        : "Nombre escrito electrónicamente"}
+                        ? "Signature drawn on screen"
+                        : "Name typed electronically"}
                     </p>
                   </div>
 
                   <div className="space-y-2 text-xs text-slate">
                     <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                       <ShieldCheck className="h-4 w-4 text-accent" />
-                      Certificado de respaldo
+                      Backup certificate
                     </p>
                     <p>
-                      <strong className="text-carbon">Folio:</strong>{" "}
+                      <strong className="text-carbon">Reference:</strong>{" "}
                       {proposal.proposalNumber}
                     </p>
                     <p>
-                      <strong className="text-carbon">Monto acordado:</strong>{" "}
+                      <strong className="text-carbon">Agreed amount:</strong>{" "}
                       {money(proposal.total, proposal.currency)}
                     </p>
                     <p>
-                      <strong className="text-carbon">Fecha/Hora UTC:</strong>{" "}
+                      <strong className="text-carbon">Date/Time UTC:</strong>{" "}
                       {new Date(proposal.signature.signedAt).toISOString()}
                     </p>
                     {proposal.signature.ip && (
                       <p>
-                        <strong className="text-carbon">IP registrada:</strong>{" "}
+                        <strong className="text-carbon">Recorded IP:</strong>{" "}
                         {proposal.signature.ip}
                       </p>
                     )}
                     <p className="break-all">
-                      <strong className="text-carbon">Huella SHA-256:</strong>{" "}
+                      <strong className="text-carbon">SHA-256 fingerprint:</strong>{" "}
                       <code className="bg-white px-1 py-0.5 text-[10px]">
                         {proposal.signature.documentHash}
                       </code>
@@ -476,18 +476,18 @@ export default function PublicProposalPage() {
               <div className="flex items-start gap-3 border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
                 <XCircle className="mt-0.5 h-5 w-5 shrink-0" />
                 <div>
-                  <p className="font-semibold">Esta propuesta fue rechazada.</p>
+                  <p className="font-semibold">This proposal was declined.</p>
                   {proposal.declineReason && (
                     <p className="mt-1 text-xs">
-                      Motivo: {proposal.declineReason}
+                      Reason: {proposal.declineReason}
                     </p>
                   )}
                 </div>
               </div>
             ) : proposal.status === "EXPIRED" ? (
               <div className="border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-                Esta propuesta expiró. Contáctanos para emitir una versión
-                actualizada.
+                This proposal has expired. Contact us to issue an updated
+                version.
               </div>
             ) : canSign && isStaff && !inPersonSign ? (
               <div className="space-y-4 border border-border bg-ice p-5 print:hidden">
@@ -495,13 +495,13 @@ export default function PublicProposalPage() {
                   <FileSignature className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                   <div>
                     <h2 className="text-base font-semibold text-primary">
-                      Esperando firma del cliente
+                      Waiting for client signature
                     </h2>
                     <p className="mt-1 text-xs leading-relaxed text-slate">
-                      Estás viendo esta propuesta con tu sesión de{" "}
-                      <strong>{currentUser?.role}</strong>. Para que el cliente
-                      la firme, copia este enlace y envíaselo (también aparece
-                      en su Portal de Cliente).
+                      You are viewing this proposal with your{" "}
+                      <strong>{currentUser?.role}</strong> session. For the
+                      client to sign it, copy this link and send it to them (it
+                      also appears in their Client Portal).
                     </p>
                   </div>
                 </div>
@@ -515,12 +515,12 @@ export default function PublicProposalPage() {
                     {copiedLink ? (
                       <>
                         <Check className="h-3.5 w-3.5" />
-                        Enlace copiado
+                        Link copied
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
-                        Copiar enlace para {proposal.clientName}
+                        Copy link for {proposal.clientName}
                       </>
                     )}
                   </Button>
@@ -530,7 +530,7 @@ export default function PublicProposalPage() {
                     onClick={() => setInPersonSign(true)}
                     className="py-2 text-xs"
                   >
-                    El cliente está aquí (firma presencial)
+                    The client is here (in-person signature)
                   </Button>
                 </div>
               </div>
@@ -539,23 +539,23 @@ export default function PublicProposalPage() {
                 {isStaff && inPersonSign && (
                   <div className="flex flex-wrap items-center justify-between gap-2 border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
                     <span>
-                      <strong>Modo firma presencial:</strong> entrega el
-                      dispositivo a <strong>{proposal.clientName}</strong> para
-                      que firme.
+                      <strong>In-person signature mode:</strong> hand the
+                      device to <strong>{proposal.clientName}</strong> so they
+                      can sign.
                     </span>
                     <button
                       type="button"
                       onClick={() => setInPersonSign(false)}
                       className="font-semibold underline underline-offset-2"
                     >
-                      Volver a vista previa
+                      Back to preview
                     </button>
                   </div>
                 )}
                 <div className="flex items-center gap-2">
                   <FileSignature className="h-5 w-5 text-accent" />
                   <h2 className="text-lg font-semibold text-primary">
-                    Firma del acuerdo
+                    Sign the agreement
                   </h2>
                 </div>
 
@@ -572,18 +572,18 @@ export default function PublicProposalPage() {
                       onClick={() => setShowDecline(true)}
                       className="text-xs font-medium text-slate underline underline-offset-2 hover:text-red-700"
                     >
-                      ¿Necesitas cambios o prefieres rechazar esta propuesta?
+                      Need changes or prefer to decline this proposal?
                     </button>
                   ) : (
                     <div className="space-y-3 border border-red-200 bg-red-50/50 p-4">
                       <p className="text-xs font-semibold text-red-800">
-                        Rechazar propuesta
+                        Decline proposal
                       </p>
                       <textarea
                         rows={2}
                         value={declineReason}
                         onChange={(e) => setDeclineReason(e.target.value)}
-                        placeholder="Cuéntanos brevemente el motivo o qué ajuste necesitas (opcional)"
+                        placeholder="Briefly tell us the reason or what adjustment you need (optional)"
                         className="w-full border border-border bg-white px-3 py-2 text-xs text-carbon outline-none focus:border-primary"
                       />
                       <div className="flex gap-2">
@@ -594,7 +594,7 @@ export default function PublicProposalPage() {
                           onClick={handleDecline}
                           className="border-red-300 text-xs text-red-700 hover:bg-red-100"
                         >
-                          Confirmar rechazo
+                          Confirm decline
                         </Button>
                         <Button
                           type="button"
@@ -602,7 +602,7 @@ export default function PublicProposalPage() {
                           onClick={() => setShowDecline(false)}
                           className="text-xs"
                         >
-                          Cancelar
+                          Cancel
                         </Button>
                       </div>
                     </div>

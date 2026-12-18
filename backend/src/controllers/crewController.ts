@@ -22,7 +22,7 @@ async function normalizeTechIds(
     );
     if (techs.length !== ids.length) {
       throw Object.assign(
-        new Error("Todos los integrantes y líder deben ser usuarios con rol TECH"),
+        new Error("All members and the leader must be users with the TECH role"),
         { status: 400 }
       );
     }
@@ -115,7 +115,7 @@ export async function createCrew(req: Request, res: Response): Promise<void> {
     const dup = await Crew.findOne({ code: cleanCode });
     if (dup) {
       res.status(409).json({
-        message: `Ya existe una cuadrilla con el código ${cleanCode}.`,
+        message: `A crew with code ${cleanCode} already exists.`,
       });
       return;
     }
@@ -148,7 +148,7 @@ export async function createCrew(req: Request, res: Response): Promise<void> {
 export async function updateCrew(req: Request, res: Response): Promise<void> {
   const crew = await Crew.findById(req.params.id);
   if (!crew) {
-    res.status(404).json({ message: "Cuadrilla no encontrada" });
+    res.status(404).json({ message: "Crew not found" });
     return;
   }
 
@@ -164,7 +164,7 @@ export async function updateCrew(req: Request, res: Response): Promise<void> {
       });
       if (dup) {
         res.status(409).json({
-          message: `Ya existe otra cuadrilla con el código ${cleanCode}.`,
+          message: `Another crew with code ${cleanCode} already exists.`,
         });
         return;
       }
@@ -199,7 +199,7 @@ export async function updateCrew(req: Request, res: Response): Promise<void> {
 export async function deleteCrew(req: Request, res: Response): Promise<void> {
   const crew = await Crew.findById(req.params.id);
   if (!crew) {
-    res.status(404).json({ message: "Cuadrilla no encontrada" });
+    res.status(404).json({ message: "Crew not found" });
     return;
   }
 
@@ -210,7 +210,7 @@ export async function deleteCrew(req: Request, res: Response): Promise<void> {
 
   if (activeCount > 0) {
     res.status(409).json({
-      message: `Esta cuadrilla tiene ${activeCount} orden(es) activa(s). Reasígnalas o desactiva la cuadrilla en lugar de eliminarla.`,
+      message: `This crew has ${activeCount} active work order(s). Reassign them or deactivate the crew instead of deleting it.`,
     });
     return;
   }

@@ -10,7 +10,7 @@ export async function createStatement(req: Request, res: Response): Promise<void
     req.body.cvv !== undefined
   ) {
     res.status(400).json({
-      message: "No se acepta el número completo ni el código de la tarjeta.",
+      message: "Full card numbers and card security codes are not accepted.",
     });
     return;
   }
@@ -35,7 +35,7 @@ export async function createStatement(req: Request, res: Response): Promise<void
 export async function getStatement(req: Request, res: Response): Promise<void> {
   const statement = await Statement.findOne({ token: String(req.params.token) });
   if (!statement) {
-    res.status(404).json({ message: "No encontramos este estado de cuenta." });
+    res.status(404).json({ message: "We could not find this statement." });
     return;
   }
   res.json({ statement: toDto(statement) });

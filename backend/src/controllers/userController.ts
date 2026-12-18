@@ -54,7 +54,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
   const existing = await User.findOne({ email: normalizedEmail });
   if (existing) {
     res.status(409).json({
-      message: "Ya existe un usuario registrado con ese correo electrónico.",
+      message: "A user is already registered with that email address.",
     });
     return;
   }
@@ -75,7 +75,7 @@ export async function createUser(req: Request, res: Response): Promise<void> {
 export async function updateUser(req: Request, res: Response): Promise<void> {
   const target = await User.findById(req.params.id).select("+password");
   if (!target) {
-    res.status(404).json({ message: "Usuario no encontrado" });
+    res.status(404).json({ message: "User not found" });
     return;
   }
 
@@ -85,7 +85,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
   // Safety guard: cannot deactivate yourself
   if (isSelf && isActive === false) {
     res.status(400).json({
-      message: "No puedes desactivar tu propia cuenta de administrador.",
+      message: "You cannot deactivate your own administrator account.",
     });
     return;
   }
@@ -104,7 +104,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
     if (otherActiveAdmins === 0) {
       res.status(400).json({
         message:
-          "Debe existir al menos un administrador activo en el sistema.",
+          "At least one active administrator must remain in the system.",
       });
       return;
     }
@@ -119,7 +119,7 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
       });
       if (conflict) {
         res.status(409).json({
-          message: "Ese correo ya está en uso por otro usuario.",
+          message: "That email is already in use by another user.",
         });
         return;
       }
@@ -142,13 +142,13 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
 export async function deleteUser(req: Request, res: Response): Promise<void> {
   const target = await User.findById(req.params.id);
   if (!target) {
-    res.status(404).json({ message: "Usuario no encontrado" });
+    res.status(404).json({ message: "User not found" });
     return;
   }
 
   if (target._id.toString() === req.user!.id) {
     res.status(400).json({
-      message: "No puedes eliminar tu propia cuenta de administrador.",
+      message: "You cannot delete your own administrator account.",
     });
     return;
   }
@@ -162,7 +162,7 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
     if (otherActiveAdmins === 0) {
       res.status(400).json({
         message:
-          "No puedes eliminar al último administrador activo del sistema.",
+          "You cannot delete the last active administrator in the system.",
       });
       return;
     }
@@ -180,7 +180,7 @@ export async function deleteUser(req: Request, res: Response): Promise<void> {
 
   if (woCount + quoteCount + propCount > 0) {
     res.status(409).json({
-      message: `Este usuario tiene ${woCount} órdenes, ${quoteCount} cotizaciones y ${propCount} propuestas vinculadas. Desactívalo en lugar de eliminarlo para no romper el historial.`,
+      message: `This user has ${woCount} work orders, ${quoteCount} quotes, and ${propCount} proposals linked. Deactivate the account instead of deleting it so history is preserved.`,
     });
     return;
   }

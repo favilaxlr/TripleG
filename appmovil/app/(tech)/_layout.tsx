@@ -78,8 +78,8 @@ export default function TechLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Órdenes",
-          tabBarLabel: "Órdenes",
+          title: "Work orders",
+          tabBarLabel: "Orders",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="OT" focused={focused} />
           ),
@@ -88,8 +88,8 @@ export default function TechLayout() {
       <Tabs.Screen
         name="schedule"
         options={{
-          title: "Agenda",
-          tabBarLabel: "Agenda",
+          title: "Schedule",
+          tabBarLabel: "Schedule",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="CAL" focused={focused} />
           ),
@@ -98,8 +98,8 @@ export default function TechLayout() {
       <Tabs.Screen
         name="proposals"
         options={{
-          title: "Propuestas",
-          tabBarLabel: "Propuestas",
+          title: "Proposals",
+          tabBarLabel: "Proposals",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="DOC" focused={focused} />
           ),
@@ -108,8 +108,8 @@ export default function TechLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Mi Perfil",
-          tabBarLabel: "Perfil",
+          title: "My profile",
+          tabBarLabel: "Profile",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="USR" focused={focused} />
           ),
@@ -118,7 +118,7 @@ export default function TechLayout() {
       <Tabs.Screen
         name="order/[id]"
         options={{
-          title: "Detalle de orden",
+          title: "Work order details",
           tabBarItemStyle: { display: "none" },
           headerLeft: () => (
             <Pressable
@@ -126,7 +126,7 @@ export default function TechLayout() {
               style={{ marginLeft: 14, paddingHorizontal: 8, paddingVertical: 4 }}
             >
               <Text style={{ color: colors.primary, fontWeight: "600", fontSize: 13 }}>
-                ← Órdenes
+                ← Orders
               </Text>
             </Pressable>
           ),

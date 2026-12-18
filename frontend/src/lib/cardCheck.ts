@@ -1,12 +1,12 @@
 export type CardBrand = "visa" | "mastercard" | "amex" | "discover";
 
-const MISSING_CARD = "Esta tarjeta no existe. Revisa el número e inténtalo de nuevo.";
+const MISSING_CARD = "This card does not exist. Check the number and try again.";
 
 export type CardCheck =
   | { ok: true; brand: CardBrand; last4: string }
   | { ok: false; message: string };
 
-/** Revisa en el navegador si el número puede ser una tarjeta real. No envía el PAN ni el CVC. */
+/** Checks in the browser whether the number can be a real card. Does not send the PAN or CVC. */
 export function inspectCard(cardNumber: string, cvc: string): CardCheck {
   const digits = cardNumber.replace(/\D/g, "");
   const code = cvc.replace(/\D/g, "");
@@ -18,7 +18,7 @@ export function inspectCard(cardNumber: string, cvc: string): CardCheck {
   if (!cvcOk) {
     return {
       ok: false,
-      message: "El código de seguridad no corresponde a esta tarjeta.",
+      message: "The security code does not match this card.",
     };
   }
   return { ok: true, brand, last4: digits.slice(-4) };

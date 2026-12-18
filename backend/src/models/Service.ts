@@ -1,6 +1,6 @@
 import { Schema, model, type Document, type Model } from "mongoose";
 
-/** Categorías del catálogo comercial. Las cotizaciones siguen usando solo estas. */
+/** Commercial catalog categories. Quotes still use only these. */
 export const SERVICE_CATEGORIES = [
   "IRRIGATION",
   "LANDSCAPING",

@@ -35,15 +35,15 @@ interface DraftItem {
 }
 
 const DEFAULT_TERMS =
-  "Al firmar esta propuesta, el cliente autoriza a Triple G Landscaping and Irrigation LLC a ejecutar los trabajos descritos en la dirección indicada por el monto acordado. Cualquier modificación adicional fuera del alcance detallado requerirá aprobación previa por escrito. Garantía estándar de mano de obra de 30 días.";
+  "By signing this proposal, the client authorizes Triple G Landscaping and Irrigation LLC to perform the work described at the indicated address for the agreed amount. Any additional change outside the detailed scope will require prior written approval. Standard 30-day labor warranty.";
 
 const statusLabels: Record<ProposalStatus, string> = {
-  DRAFT: "Borrador",
-  SENT: "Enviada",
-  VIEWED: "Vista",
-  SIGNED: "Firmada",
-  DECLINED: "Rechazada",
-  EXPIRED: "Expirada",
+  DRAFT: "Draft",
+  SENT: "Sent",
+  VIEWED: "Viewed",
+  SIGNED: "Signed",
+  DECLINED: "Declined",
+  EXPIRED: "Expired",
 };
 
 const statusBadge: Record<ProposalStatus, string> = {
@@ -123,7 +123,7 @@ export function ProposalsManager({
     setClientEmail(found.clientEmail);
     setClientPhone(found.clientPhone || "");
     setAddress(found.address);
-    setTitle(`Propuesta ${found.serviceType} — ${found.clientName}`);
+    setTitle(`Proposal ${found.serviceType} — ${found.clientName}`);
     setSummary(found.description);
     setItems([
       {
@@ -241,7 +241,7 @@ export function ProposalsManager({
             : undefined,
           status: sendImmediately ? "SENT" : "DRAFT",
         });
-        setFeedback(`Propuesta ${res.proposal.proposalNumber} actualizada.`);
+        setFeedback(`Proposal ${res.proposal.proposalNumber} updated.`);
       } else {
         const res = await api.createProposal(token, {
           quoteId: linkedQuoteId || undefined,
@@ -260,7 +260,7 @@ export function ProposalsManager({
           sendImmediately,
         });
         setFeedback(
-          `Propuesta ${res.proposal.proposalNumber} creada (${sendImmediately ? "lista para firma" : "borrador"}).`
+          `Proposal ${res.proposal.proposalNumber} created (${sendImmediately ? "ready for signature" : "draft"}).`
         );
       }
       setEditingId(null);
@@ -269,7 +269,7 @@ export function ProposalsManager({
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar la propuesta"
+        err instanceof Error ? err.message : "Could not save the proposal"
       );
     } finally {
       setCreating(false);
@@ -312,7 +312,7 @@ export function ProposalsManager({
   async function removeProposal(p: Proposal) {
     if (
       !window.confirm(
-        `¿Eliminar la propuesta ${p.proposalNumber} (${p.title})? Esta acción no se puede deshacer.`
+        `Delete proposal ${p.proposalNumber} (${p.title})? This action cannot be undone.`
       )
     ) {
       return;
@@ -322,11 +322,11 @@ export function ProposalsManager({
     setFeedback(null);
     try {
       await api.deleteProposal(token, p._id);
-      setFeedback(`Propuesta ${p.proposalNumber} eliminada.`);
+      setFeedback(`Proposal ${p.proposalNumber} deleted.`);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo eliminar la propuesta"
+        err instanceof Error ? err.message : "Could not delete the proposal"
       );
     } finally {
       setBusyId(null);
@@ -340,7 +340,7 @@ export function ProposalsManager({
       await api.updateProposal(token, id, { status: "SENT" });
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al enviar");
+      setError(err instanceof Error ? err.message : "Could not send");
     } finally {
       setBusyId(null);
     }
@@ -353,7 +353,7 @@ export function ProposalsManager({
       setCopiedId(proposal._id);
       setTimeout(() => setCopiedId(null), 2200);
     } catch {
-      window.prompt("Copia este enlace para el cliente:", url);
+      window.prompt("Copy this link for the client:", url);
     }
   }
 
@@ -376,10 +376,10 @@ export function ProposalsManager({
         scheduledDate: draft.date ? dateInputToIso(draft.date) : undefined,
       });
       setOpenConvertId(null);
-      setFeedback("Propuesta convertida a Orden de Trabajo en la agenda.");
+      setFeedback("Proposal converted to a work order on the schedule.");
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al convertir a OT");
+      setError(err instanceof Error ? err.message : "Could not convert to a work order");
     } finally {
       setBusyId(null);
     }
@@ -394,7 +394,7 @@ export function ProposalsManager({
             1
           </span>
           <span>
-            <strong>Crea y envía</strong> la propuesta al cliente
+            <strong>Create and send</strong> the proposal to the client
           </span>
         </div>
         <div className="flex items-center gap-2 text-slate">
@@ -402,7 +402,7 @@ export function ProposalsManager({
             2
           </span>
           <span>
-            <strong>El cliente firma</strong> desde su enlace o portal
+            <strong>The client signs</strong> from their link or portal
           </span>
         </div>
         <div className="flex items-center gap-2 text-slate">
@@ -410,7 +410,7 @@ export function ProposalsManager({
             3
           </span>
           <span>
-            <strong>Programas la orden de trabajo</strong>
+            <strong>You schedule the work order</strong>
           </span>
         </div>
       </div>
@@ -432,7 +432,7 @@ export function ProposalsManager({
                   : "border-border bg-ice text-slate hover:border-primary hover:text-primary"
               )}
             >
-              {st === "ALL" ? `Todas (${proposals.length})` : statusLabels[st]}
+              {st === "ALL" ? `All (${proposals.length})` : statusLabels[st]}
             </button>
           ))}
         </div>
@@ -444,7 +444,7 @@ export function ProposalsManager({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar folio, cliente…"
+              placeholder="Search number, client…"
               className="w-full border border-border bg-ice py-2 pl-9 pr-3 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white"
             />
           </div>
@@ -464,7 +464,7 @@ export function ProposalsManager({
             className="shrink-0"
           >
             <Plus className="h-4 w-4" />
-            {showBuilder ? "Cerrar formulario" : "Nueva propuesta"}
+            {showBuilder ? "Close form" : "New proposal"}
           </Button>
         </div>
       </div>
@@ -492,23 +492,23 @@ export function ProposalsManager({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-                Constructor de Propuesta y Contrato
+                Proposal and Contract Builder
               </p>
               <h2 className="mt-1 text-lg font-semibold text-primary">
-                Emitir estimado con monto y firma electrónica
+                Issue an estimate with amount and electronic signature
               </h2>
             </div>
 
             <div className="w-full sm:w-72">
               <label className="mb-1 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate">
-                Vincular cotización (opcional)
+                Link quote (optional)
               </label>
               <select
                 value={linkedQuoteId}
                 onChange={(e) => setLinkedQuoteId(e.target.value)}
                 className="w-full border border-border bg-ice px-3 py-2 text-xs text-carbon outline-none focus:border-primary"
               >
-                <option value="">— Propuesta directa sin cotización —</option>
+                <option value="">— Direct proposal without a quote —</option>
                 {quotes.map((q) => (
                   <option key={q._id} value={q._id}>
                     {q.clientName} · {q.serviceType} ({q.status})
@@ -521,7 +521,7 @@ export function ProposalsManager({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Nombre del cliente *
+                Client name *
               </label>
               <input
                 type="text"
@@ -529,7 +529,7 @@ export function ProposalsManager({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.clientName)}
-                placeholder="Ej. María González"
+                placeholder="e.g. Jane Doe"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
               />
               {fieldErrors.clientName && (
@@ -540,7 +540,7 @@ export function ProposalsManager({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Correo del cliente *
+                Client email *
               </label>
               <input
                 type="email"
@@ -548,7 +548,7 @@ export function ProposalsManager({
                 value={clientEmail}
                 onChange={(e) => setClientEmail(e.target.value)}
                 aria-invalid={Boolean(fieldErrors.clientEmail)}
-                placeholder="cliente@correo.com"
+                placeholder="client@email.com"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white aria-[invalid=true]:border-red-400"
               />
               {fieldErrors.clientEmail && (
@@ -559,7 +559,7 @@ export function ProposalsManager({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Teléfono
+                Phone
               </label>
               <input
                 type="tel"
@@ -571,7 +571,7 @@ export function ProposalsManager({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Válida hasta
+                Valid until
               </label>
               <input
                 type="date"
@@ -582,39 +582,39 @@ export function ProposalsManager({
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Dirección de la propiedad *
+                Property address *
               </label>
               <input
                 type="text"
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Calle, número, ciudad, TX"
+                placeholder="Street, number, city, TX"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               />
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Título de la propuesta *
+                Proposal title *
               </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ej. Instalación de riego inteligente 6 zonas + poda"
+                placeholder="e.g. Smart irrigation install, 6 zones + pruning"
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               />
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                Resumen del alcance (opcional)
+                Scope summary (optional)
               </label>
               <textarea
                 rows={2}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Notas generales sobre materiales, garantía o tiempos de ejecución..."
+                placeholder="General notes on materials, warranty, or timeline..."
                 className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
               />
             </div>
@@ -624,7 +624,7 @@ export function ProposalsManager({
           <div className="space-y-3 border-t border-border pt-5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                Partidas y precios (USD)
+                Line items and prices (USD)
               </p>
               <button
                 type="button"
@@ -632,7 +632,7 @@ export function ProposalsManager({
                 className="inline-flex items-center gap-1 border border-border bg-ice px-3 py-1.5 text-xs font-medium text-primary hover:border-primary"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Agregar concepto
+                Add line item
               </button>
             </div>
 
@@ -646,7 +646,7 @@ export function ProposalsManager({
                   required
                   value={row.description}
                   onChange={(e) => updateRow(idx, "description", e.target.value)}
-                  placeholder="Descripción del trabajo o material"
+                  placeholder="Work or material description"
                   className="border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
                 <input
@@ -656,7 +656,7 @@ export function ProposalsManager({
                   required
                   value={row.quantity}
                   onChange={(e) => updateRow(idx, "quantity", e.target.value)}
-                  placeholder="Cant."
+                  placeholder="Qty."
                   className="border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
                 <input
@@ -666,7 +666,7 @@ export function ProposalsManager({
                   required
                   value={row.unitPrice}
                   onChange={(e) => updateRow(idx, "unitPrice", e.target.value)}
-                  placeholder="Precio ($)"
+                  placeholder="Price ($)"
                   className="border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
                 <div className="px-2 text-right text-sm font-semibold text-primary">
@@ -678,7 +678,7 @@ export function ProposalsManager({
                   <button
                     type="button"
                     onClick={() => removeRow(idx)}
-                    aria-label="Quitar partida"
+                    aria-label="Remove line item"
                     className="flex h-9 w-9 items-center justify-center border border-border text-slate hover:border-red-300 hover:text-red-700"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -692,7 +692,7 @@ export function ProposalsManager({
             <div className="flex flex-col items-end gap-2 border-t border-border pt-4">
               <div className="flex items-center gap-3 text-sm">
                 <label className="text-xs uppercase tracking-[0.12em] text-slate">
-                  Impuesto (%):
+                  Tax (%):
                 </label>
                 <input
                   type="number"
@@ -705,7 +705,7 @@ export function ProposalsManager({
                 />
               </div>
               <p className="text-xs text-slate">
-                Subtotal: {money(liveTotals.subtotal)} · Impuesto:{" "}
+                Subtotal: {money(liveTotals.subtotal)} · Tax:{" "}
                 {money(liveTotals.taxAmount)}
               </p>
               <p className="text-lg font-semibold text-primary">
@@ -717,7 +717,7 @@ export function ProposalsManager({
           {/* Contract Terms */}
           <div className="border-t border-border pt-4">
             <label className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-              Términos del contrato
+              Contract terms
             </label>
             <textarea
               rows={3}
@@ -735,11 +735,11 @@ export function ProposalsManager({
               disabled={creating}
               onClick={(e) => submitProposal(e, false)}
             >
-              Guardar borrador
+              Save draft
             </Button>
             <Button type="submit" variant="accent" disabled={creating}>
               <Send className="h-4 w-4" />
-              {creating ? "Generando…" : "Crear y enviar al cliente"}
+              {creating ? "Generating…" : "Create and send to client"}
             </Button>
           </div>
         </form>
@@ -784,7 +784,7 @@ export function ProposalsManager({
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={mediaUrl(p.signature.signatureImage)}
-                          alt={`Firma ${p.signature.typedName}`}
+                          alt={`Signature ${p.signature.typedName}`}
                           className="h-10 w-auto border border-border bg-white px-2 py-1 object-contain"
                         />
                       ) : (
@@ -794,11 +794,11 @@ export function ProposalsManager({
                       )}
                       <div className="text-xs text-slate">
                         <p className="font-semibold text-primary">
-                          Firmado por {p.signature.typedName}
+                          Signed by {p.signature.typedName}
                         </p>
                         <p>
                           {new Date(p.signature.signedAt).toLocaleString(
-                            "es-US",
+                            "en-US",
                             { dateStyle: "medium", timeStyle: "short" }
                           )}
                         </p>
@@ -809,15 +809,15 @@ export function ProposalsManager({
 
                 <div className="space-y-1 text-sm">
                   <p className="text-[11px] uppercase tracking-[0.14em] text-slate">
-                    Monto total
+                    Total amount
                   </p>
                   <p className="text-xl font-semibold text-accent">
                     {money(p.total)}
                   </p>
                   <p className="text-xs text-slate">
                     {p.items.length}{" "}
-                    {p.items.length === 1 ? "partida" : "partidas"}
-                    {p.taxRate > 0 ? ` · IVA ${p.taxRate}%` : ""}
+                    {p.items.length === 1 ? "item" : "items"}
+                    {p.taxRate > 0 ? ` · Tax ${p.taxRate}%` : ""}
                   </p>
                 </div>
 
@@ -831,12 +831,12 @@ export function ProposalsManager({
                       {copiedId === p._id ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-accent" />
-                          Copiado
+                          Copied
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          Copiar link
+                          Copy link
                         </>
                       )}
                     </button>
@@ -849,12 +849,12 @@ export function ProposalsManager({
                       {p.status === "SIGNED" ? (
                         <>
                           <FileSignature className="h-3.5 w-3.5" />
-                          Ver contrato
+                          View contract
                         </>
                       ) : (
                         <>
                           <Eye className="h-3.5 w-3.5" />
-                          Vista previa
+                          Preview
                         </>
                       )}
                       <ExternalLink className="h-3 w-3" />
@@ -869,7 +869,7 @@ export function ProposalsManager({
                         className="inline-flex items-center justify-center gap-1.5 border border-border bg-white px-2.5 py-2 text-xs font-medium text-primary transition hover:border-primary"
                       >
                         <Pencil className="h-3.5 w-3.5" />
-                        Editar
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -878,7 +878,7 @@ export function ProposalsManager({
                         className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
-                        Eliminar
+                        Delete
                       </button>
                     </div>
                   )}
@@ -892,7 +892,7 @@ export function ProposalsManager({
                       className="py-2 text-xs"
                     >
                       <Send className="h-3.5 w-3.5" />
-                      Marcar como enviada
+                      Mark as sent
                     </Button>
                   )}
 
@@ -902,7 +902,7 @@ export function ProposalsManager({
                       className="inline-flex items-center justify-center gap-1.5 border border-primary/20 bg-primary/5 px-3 py-2 text-xs font-medium text-primary"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
-                      Programada en Agenda
+                      Scheduled
                     </Link>
                   ) : p.status === "SIGNED" ? (
                     <Button
@@ -914,7 +914,7 @@ export function ProposalsManager({
                       className="py-2 text-xs"
                     >
                       <Wrench className="h-3.5 w-3.5" />
-                      {isOpenConvert ? "Cancelar" : "Programar trabajo (OT)"}
+                      {isOpenConvert ? "Cancel" : "Schedule work (WO)"}
                     </Button>
                   ) : null}
                 </div>
@@ -923,11 +923,11 @@ export function ProposalsManager({
               {isOpenConvert && !p.workOrderId && (
                 <div className="border-t border-border bg-ice px-5 py-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                    Convertir contrato firmado en orden de trabajo
+                    Convert signed contract to a work order
                   </p>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <select
-                      aria-label="Asignar"
+                      aria-label="Assign"
                       value={cDraft.techId}
                       onChange={(e) =>
                         setConvertDrafts((prev) => ({
@@ -960,7 +960,7 @@ export function ProposalsManager({
                       disabled={busyId === p._id}
                       onClick={() => convertToWorkOrder(p._id)}
                     >
-                      {busyId === p._id ? "Creando OT…" : "Confirmar OT"}
+                      {busyId === p._id ? "Creating WO…" : "Confirm WO"}
                     </Button>
                   </div>
                 </div>
@@ -971,8 +971,8 @@ export function ProposalsManager({
 
         {!filtered.length && (
           <div className="border border-border bg-white px-6 py-12 text-center text-sm text-slate">
-            Aún no hay propuestas en este estado. Crea tu primera propuesta con
-            monto y enlace de firma arriba.
+            No proposals in this status yet. Create your first proposal with
+            an amount and signature link above.
           </div>
         )}
       </div>

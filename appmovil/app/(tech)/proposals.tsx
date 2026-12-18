@@ -53,7 +53,7 @@ export default function TechProposalsScreen() {
       setError(null);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron cargar propuestas"
+        err instanceof Error ? err.message : "Could not load proposals"
       );
     }
   }, [token]);
@@ -109,7 +109,7 @@ export default function TechProposalsScreen() {
         sendImmediately: true,
       });
       setMessage(
-        `Propuesta ${proposal.proposalNumber} creada y lista para firmar.`
+        `Proposal ${proposal.proposalNumber} created and ready to sign.`
       );
       setShowForm(false);
       setSigningId(proposal._id);
@@ -123,7 +123,7 @@ export default function TechProposalsScreen() {
       await load();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo crear la propuesta"
+        err instanceof Error ? err.message : "Could not create the proposal"
       );
     } finally {
       setBusy(false);
@@ -144,12 +144,12 @@ export default function TechProposalsScreen() {
       });
       setSigningId(null);
       setMessage(
-        `Contrato ${p.proposalNumber} firmado con respaldo de auditoría.`
+        `Contract ${p.proposalNumber} signed with an audit record.`
       );
       await load();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo registrar la firma"
+        err instanceof Error ? err.message : "Could not save the signature"
       );
     } finally {
       setBusy(false);
@@ -158,8 +158,8 @@ export default function TechProposalsScreen() {
 
   return (
     <Screen
-      title="Propuestas en sitio"
-      subtitle="Crea estimados claros y cierra contratos con firma en pantalla."
+      title="On-site proposals"
+      subtitle="Create clear estimates and close contracts with an on-screen signature."
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -173,7 +173,7 @@ export default function TechProposalsScreen() {
     >
       <View className="mb-4">
         <Button
-          label={showForm ? "Cerrar formulario" : "+ Nueva propuesta en sitio"}
+          label={showForm ? "Close form" : "+ New on-site proposal"}
           variant={showForm ? "outline" : "accent"}
           onPress={() => {
             setShowForm((v) => !v);
@@ -198,15 +198,15 @@ export default function TechProposalsScreen() {
         <View className="mb-4">
           <Card>
             <Text className="text-base font-semibold text-primary">
-              Nuevo estimado / contrato
+              New estimate / contract
             </Text>
 
             <View className="mt-3 flex-row gap-2">
               {(
                 [
-                  ["MAINTENANCE", "Poda"],
-                  ["IRRIGATION", "Riego"],
-                  ["LANDSCAPING", "Paisajismo"],
+                  ["MAINTENANCE", "Maintenance"],
+                  ["IRRIGATION", "Irrigation"],
+                  ["LANDSCAPING", "Landscaping"],
                 ] as const
               ).map(([val, lbl]) => (
                 <Pressable
@@ -234,12 +234,12 @@ export default function TechProposalsScreen() {
             </View>
 
             <Text className="mb-1 mt-3 text-xs text-slate">
-              Nombre del cliente *
+              Client name *
             </Text>
             <TextInput
               value={clientName}
               onChangeText={setClientName}
-              placeholder="Ej. Carlos Mendoza"
+              placeholder="e.g. Carlos Mendoza"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2 text-sm text-carbon"
               style={{
@@ -250,14 +250,14 @@ export default function TechProposalsScreen() {
             />
 
             <Text className="mb-1 mt-3 text-xs text-slate">
-              Correo del cliente *
+              Client email *
             </Text>
             <TextInput
               autoCapitalize="none"
               keyboardType="email-address"
               value={clientEmail}
               onChangeText={setClientEmail}
-              placeholder="cliente@correo.com"
+              placeholder="client@email.com"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2 text-sm text-carbon"
               style={{
@@ -268,12 +268,12 @@ export default function TechProposalsScreen() {
             />
 
             <Text className="mb-1 mt-3 text-xs text-slate">
-              Dirección del servicio *
+              Service address *
             </Text>
             <TextInput
               value={address}
               onChangeText={setAddress}
-              placeholder="Dirección completa"
+              placeholder="Full address"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2 text-sm text-carbon"
               style={{
@@ -282,12 +282,12 @@ export default function TechProposalsScreen() {
             />
 
             <Text className="mb-1 mt-3 text-xs text-slate">
-              Título del estimado *
+              Estimate title *
             </Text>
             <TextInput
               value={title}
               onChangeText={setTitle}
-              placeholder="Ej. Reparación de válvulas zona norte"
+              placeholder="e.g. North zone valve repair"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2 text-sm text-carbon"
               style={{
@@ -296,12 +296,12 @@ export default function TechProposalsScreen() {
             />
 
             <Text className="mb-1 mt-3 text-xs text-slate">
-              Concepto / partida principal *
+              Main line item *
             </Text>
             <TextInput
               value={itemDescription}
               onChangeText={setItemDescription}
-              placeholder="Ej. Cambio de 2 válvulas Rain Bird + calibración"
+              placeholder="e.g. Replace 2 Rain Bird valves + calibration"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2 text-sm text-carbon"
               style={{
@@ -313,7 +313,7 @@ export default function TechProposalsScreen() {
 
             <View className="mt-3 flex-row gap-2">
               <View className="flex-1">
-                <Text className="mb-1 text-xs text-slate">Cant.</Text>
+                <Text className="mb-1 text-xs text-slate">Qty</Text>
                 <TextInput
                   keyboardType="numeric"
                   value={quantity}
@@ -322,7 +322,7 @@ export default function TechProposalsScreen() {
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-1 text-xs text-slate">Precio USD *</Text>
+                <Text className="mb-1 text-xs text-slate">Price USD *</Text>
                 <TextInput
                   keyboardType="decimal-pad"
                   value={unitPrice}
@@ -333,7 +333,7 @@ export default function TechProposalsScreen() {
                 />
               </View>
               <View className="flex-1">
-                <Text className="mb-1 text-xs text-slate">Imp. %</Text>
+                <Text className="mb-1 text-xs text-slate">Tax %</Text>
                 <TextInput
                   keyboardType="decimal-pad"
                   value={taxRate}
@@ -345,7 +345,7 @@ export default function TechProposalsScreen() {
 
             <View className="mt-4 flex-row items-center justify-between border-t border-border pt-3">
               <Text className="text-xs font-medium uppercase tracking-[1px] text-slate">
-                Total estimado
+                Estimated total
               </Text>
               <Text className="text-lg font-semibold text-primary">
                 {formatMoney(previewTotal)}
@@ -354,7 +354,7 @@ export default function TechProposalsScreen() {
 
             <View className="mt-4">
               <Button
-                label="Guardar y abrir firma en pantalla"
+                label="Save and open on-screen signature"
                 variant="accent"
                 loading={busy}
                 onPress={handleCreate}
@@ -367,8 +367,8 @@ export default function TechProposalsScreen() {
       {!proposals.length ? (
         <Card>
           <Text className="text-sm text-slate">
-            Aún no has creado propuestas en sitio. Usa el botón superior para
-            emitir un estimado y que el cliente firme en el momento.
+            You have not created any on-site proposals yet. Use the button above to
+            issue an estimate so the client can sign on the spot.
           </Text>
         </Card>
       ) : (
@@ -389,19 +389,19 @@ export default function TechProposalsScreen() {
                   {p.title}
                 </Text>
                 <Text className="mt-0.5 text-xs text-carbon">
-                  Cliente: {p.clientName} ({p.clientEmail})
+                  Client: {p.clientName} ({p.clientEmail})
                 </Text>
                 <Text className="mt-0.5 text-xs text-slate">{p.address}</Text>
 
                 {p.status === "SIGNED" && p.signature ? (
                   <View className="mt-3 border border-accent bg-ice p-2.5">
                     <Text className="text-xs font-semibold text-primary">
-                      ✓ Firmado por {p.signature.typedName}
+                      ✓ Signed by {p.signature.typedName}
                     </Text>
                     <Text className="mt-0.5 text-[11px] text-slate">
-                      Fecha:{" "}
-                      {new Date(p.signature.signedAt).toLocaleString("es-US")} ·
-                      Método: {p.signature.method}
+                      Date:{" "}
+                      {new Date(p.signature.signedAt).toLocaleString("en-US")} ·
+                      Method: {p.signature.method}
                     </Text>
                   </View>
                 ) : null}
@@ -409,7 +409,7 @@ export default function TechProposalsScreen() {
                 {canSign && signingId !== p._id ? (
                   <View className="mt-3">
                     <Button
-                      label="Firmar contrato en pantalla ahora"
+                      label="Sign contract on screen now"
                       variant="accent"
                       onPress={() => setSigningId(p._id)}
                     />

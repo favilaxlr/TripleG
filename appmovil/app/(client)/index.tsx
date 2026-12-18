@@ -33,7 +33,7 @@ export default function ClientHomeScreen() {
       setProposals(propRes.proposals);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al cargar");
+      setError(err instanceof Error ? err.message : "Could not load");
     }
   }, [token]);
 
@@ -60,12 +60,12 @@ export default function ClientHomeScreen() {
       });
       setSigningId(null);
       setSignFeedback(
-        `Propuesta ${proposal.proposalNumber} firmada correctamente con respaldo de auditoría.`
+        `Proposal ${proposal.proposalNumber} signed successfully with an audit record.`
       );
       await load();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo firmar la propuesta"
+        err instanceof Error ? err.message : "Could not sign the proposal"
       );
     } finally {
       setSigningBusy(false);
@@ -80,8 +80,8 @@ export default function ClientHomeScreen() {
 
   return (
     <Screen
-      title={`Hola, ${user?.name?.split(" ")[0] || "Cliente"}`}
-      subtitle="Estado actual de tus servicios, contratos y próximas visitas."
+      title={`Hello, ${user?.name?.split(" ")[0] || "Client"}`}
+      subtitle="Current status of your services, contracts, and upcoming visits."
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -108,25 +108,25 @@ export default function ClientHomeScreen() {
 
       <Card>
         <Text className="text-xs uppercase tracking-[2px] text-slate">
-          Próxima visita
+          Next visit
         </Text>
         {nextVisit ? (
           <>
             <Text className="mt-2 text-lg font-semibold text-primary">
-              {nextVisit.title || "Mantenimiento programado"}
+              {nextVisit.title || "Scheduled maintenance"}
             </Text>
             <Text className="mt-1 text-sm text-carbon">
-              Estado: {nextVisit.status}
+              Status: {nextVisit.status}
             </Text>
             {nextVisit.scheduledDate ? (
               <Text className="mt-1 text-sm text-slate">
-                {new Date(nextVisit.scheduledDate).toLocaleString("es-US")}
+                {new Date(nextVisit.scheduledDate).toLocaleString("en-US")}
               </Text>
             ) : null}
           </>
         ) : (
           <Text className="mt-2 text-sm text-slate">
-            No tienes visitas pendientes por ahora.
+            You have no pending visits right now.
           </Text>
         )}
       </Card>
@@ -135,7 +135,7 @@ export default function ClientHomeScreen() {
         <View className="mt-4">
           <Card>
             <Text className="text-xs uppercase tracking-[2px] text-accent">
-              Propuestas por firmar ({pendingProposals.length})
+              Proposals to sign ({pendingProposals.length})
             </Text>
             {pendingProposals.map((p) => (
               <View
@@ -151,7 +151,7 @@ export default function ClientHomeScreen() {
                   </Text>
                 </View>
                 <Text className="mt-0.5 text-xs text-slate">
-                  Folio {p.proposalNumber} · {p.address}
+                  No. {p.proposalNumber} · {p.address}
                 </Text>
 
                 {signingId === p._id ? (
@@ -165,7 +165,7 @@ export default function ClientHomeScreen() {
                 ) : (
                   <View className="mt-2.5">
                     <Button
-                      label="Revisar y firmar con dedo"
+                      label="Review and sign with finger"
                       variant="accent"
                       onPress={() => setSigningId(p._id)}
                     />
@@ -181,7 +181,7 @@ export default function ClientHomeScreen() {
         <View className="mt-4">
           <Card>
             <Text className="text-xs uppercase tracking-[2px] text-slate">
-              Contratos firmados
+              Signed contracts
             </Text>
             {signedProposals.slice(0, 3).map((p) => (
               <View
@@ -198,8 +198,8 @@ export default function ClientHomeScreen() {
                 </View>
                 {p.signature ? (
                   <Text className="mt-0.5 text-[11px] text-slate">
-                    Firmado por {p.signature.typedName} ·{" "}
-                    {new Date(p.signature.signedAt).toLocaleString("es-US")}
+                    Signed by {p.signature.typedName} ·{" "}
+                    {new Date(p.signature.signedAt).toLocaleString("en-US")}
                   </Text>
                 ) : null}
               </View>
@@ -211,7 +211,7 @@ export default function ClientHomeScreen() {
       <View className="mt-4">
         <Card>
           <Text className="text-xs uppercase tracking-[2px] text-slate">
-            Historial reciente
+            Recent history
           </Text>
           {orders.slice(0, 4).map((o) => (
             <View
@@ -219,18 +219,18 @@ export default function ClientHomeScreen() {
               className="mt-3 border-t border-border pt-3"
             >
               <Text className="text-sm font-medium text-primary">
-                {o.title || "Visita"}
+                {o.title || "Visit"}
               </Text>
               <Text className="text-xs text-slate">
                 {o.status} ·{" "}
                 {new Date(o.scheduledDate || o.createdAt).toLocaleDateString(
-                  "es-US"
+                  "en-US"
                 )}
               </Text>
             </View>
           ))}
           {!orders.length ? (
-            <Text className="mt-2 text-sm text-slate">Sin visitas aún.</Text>
+            <Text className="mt-2 text-sm text-slate">No visits yet.</Text>
           ) : null}
         </Card>
       </View>

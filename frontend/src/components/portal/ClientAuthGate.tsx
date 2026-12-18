@@ -61,16 +61,16 @@ export function ClientAuthGate({
       <div className="flex min-h-screen items-center justify-center bg-ice px-6 py-12">
         <div className="w-full max-w-md border border-border bg-white p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-            Sesión activa ({wrongRole})
+            Active session ({wrongRole})
           </p>
           <h1 className="mt-2 text-xl font-semibold text-primary">
-            Esta sección es para cuentas de cliente
+            This section is for client accounts
           </h1>
           <p className="mt-2 text-sm text-slate">
-            Has iniciado sesión como{" "}
+            You are signed in as{" "}
             <span className="font-medium text-carbon">{user?.email}</span>.
-            Puedes ir a tu panel correspondiente o cambiar de cuenta para usar
-            el Portal de Clientes.
+            You can go to your corresponding dashboard or switch accounts to use
+            the Client Portal.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             {wrongRole === "ADMIN" && (
@@ -78,7 +78,7 @@ export function ClientAuthGate({
                 href="/admin"
                 className="bg-primary px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white transition hover:bg-primary/90"
               >
-                Ir a Admin
+                Go to Admin
               </Link>
             )}
             <button
@@ -89,7 +89,7 @@ export function ClientAuthGate({
               }}
               className="border border-border px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-primary transition hover:border-primary"
             >
-              Cambiar a cuenta de cliente
+              Switch to a client account
             </button>
           </div>
         </div>
@@ -100,7 +100,7 @@ export function ClientAuthGate({
   if (!token || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ice text-sm text-slate">
-        Cargando tu portal de cliente…
+        Loading your client portal…
       </div>
     );
   }

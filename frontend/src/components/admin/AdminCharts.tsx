@@ -16,7 +16,7 @@ export function DonutChart({
   slices,
   centerLabel,
   centerValue,
-  emptyText = "Sin registros en el periodo seleccionado.",
+  emptyText = "No records in the selected period.",
 }: {
   title: string;
   subtitle?: string;
@@ -214,11 +214,11 @@ export function TrendBarChart({
         <div className="flex items-center gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 text-slate">
             <span className="h-2.5 w-2.5 bg-primary/25" />
-            Estimado
+            Estimated
           </span>
           <span className="inline-flex items-center gap-1.5 text-primary font-medium">
             <span className="h-2.5 w-2.5 bg-accent" />
-            Cerrado / Firmado
+            Closed / Signed
           </span>
         </div>
       </div>
@@ -229,22 +229,22 @@ export function TrendBarChart({
             {active.label}
           </span>
           <span className="text-slate">
-            Estimado:{" "}
+            Estimated:{" "}
             <strong className="text-primary">
               {moneyShort(active.estimatedAmount)}
             </strong>
           </span>
           <span className="text-slate">
-            Cerrado:{" "}
+            Closed:{" "}
             <strong className="text-accent">
               {moneyShort(active.signedAmount)}
             </strong>
           </span>
           <span className="text-slate">
-            Órdenes: <strong className="text-primary">{active.ordersCount}</strong>
+            Orders: <strong className="text-primary">{active.ordersCount}</strong>
           </span>
           <span className="text-slate">
-            Cotizaciones:{" "}
+            Quotes:{" "}
             <strong className="text-primary">{active.quotesCount}</strong>
           </span>
         </div>
@@ -252,8 +252,8 @@ export function TrendBarChart({
 
       {!hasAny ? (
         <div className="mt-5 border border-dashed border-border bg-ice/60 px-4 py-12 text-center text-xs text-slate">
-          Aún no hay movimientos en los últimos 6 meses para mostrar la
-          tendencia.
+          There is no activity in the last 6 months to show the
+          trend.
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-6 gap-2 sm:gap-4">
@@ -287,19 +287,19 @@ export function TrendBarChart({
                   <div
                     className="w-4 bg-primary/25 transition-all sm:w-5"
                     style={{ height: `${estH}px` }}
-                    title={`Estimado: ${moneyShort(d.estimatedAmount)}`}
+                    title={`Estimated: ${moneyShort(d.estimatedAmount)}`}
                   />
                   <div
                     className="w-4 bg-accent transition-all sm:w-5"
                     style={{ height: `${sigH}px` }}
-                    title={`Cerrado: ${moneyShort(d.signedAmount)}`}
+                    title={`Closed: ${moneyShort(d.signedAmount)}`}
                   />
                 </div>
                 <span className="mt-2 text-[11px] font-semibold uppercase text-primary">
                   {d.label}
                 </span>
                 <span className="text-[10px] text-slate">
-                  {d.ordersCount} OT
+                  {d.ordersCount} WO
                 </span>
               </div>
             );

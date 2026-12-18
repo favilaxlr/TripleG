@@ -146,8 +146,8 @@ export function MobileSignaturePad({
       <View className="mb-3 flex-row border border-border bg-white p-1">
         {(
           [
-            ["DRAW", "Firmar con dedo"],
-            ["TYPED", "Escribir nombre"],
+            ["DRAW", "Sign with finger"],
+            ["TYPED", "Type name"],
           ] as const
         ).map(([val, label]) => (
           <Pressable
@@ -173,12 +173,12 @@ export function MobileSignaturePad({
 
       {/* Signer Full Name */}
       <Text className="mb-1 text-xs font-medium text-slate">
-        Nombre completo del firmante *
+        Signer's full name *
       </Text>
       <TextInput
         value={typedName}
         onChangeText={setTypedName}
-        placeholder="Nombre y apellido"
+        placeholder="First and last name"
         placeholderTextColor={colors.slate}
         className="border bg-white px-3 py-2 text-sm text-carbon"
         style={{
@@ -196,11 +196,11 @@ export function MobileSignaturePad({
         <View className="mt-3">
           <View className="mb-1 flex-row items-center justify-between">
             <Text className="text-xs font-medium text-slate">
-              Traza tu firma con el dedo dentro del recuadro
+              Draw your signature with your finger inside the box
             </Text>
             <Pressable onPress={clearCanvas}>
               <Text className="text-xs font-semibold text-primary">
-                Limpiar
+                Clear
               </Text>
             </Pressable>
           </View>
@@ -253,7 +253,7 @@ export function MobileSignaturePad({
               color: colors.primary,
             }}
           >
-            {typedName.trim() || "Tu firma aparecerá aquí"}
+            {typedName.trim() || "Your signature will appear here"}
           </Text>
         </View>
       )}
@@ -282,9 +282,9 @@ export function MobileSignaturePad({
           ) : null}
         </View>
         <Text className="flex-1 text-xs leading-4 text-slate">
-          Acepto los términos y autorizo el estimado por{" "}
-          <Text className="font-semibold text-primary">{totalLabel}</Text> con
-          respaldo de fecha/hora y huella de auditoría.
+          I accept the terms and authorize the estimate for{" "}
+          <Text className="font-semibold text-primary">{totalLabel}</Text> with
+          date/time backup and an audit fingerprint.
         </Text>
       </Pressable>
       {fieldErrors.acceptedTerms ? (
@@ -296,7 +296,7 @@ export function MobileSignaturePad({
       <View className="mt-4 flex-row gap-2">
         <View className="flex-1">
           <Button
-            label="Confirmar y firmar"
+            label="Confirm and sign"
             variant="accent"
             loading={loading}
             onPress={handleConfirm}
@@ -305,7 +305,7 @@ export function MobileSignaturePad({
         {onCancel ? (
           <View className="flex-1">
             <Button
-              label="Cancelar"
+              label="Cancel"
               variant="outline"
               disabled={loading}
               onPress={onCancel}

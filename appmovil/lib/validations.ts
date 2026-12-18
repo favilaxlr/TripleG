@@ -22,7 +22,7 @@ export function validateWithSchema<T extends z.ZodType>(
   return {
     success: false,
     fieldErrors,
-    firstError: parsed.error.issues[0]?.message || "Revisa los campos marcados",
+    firstError: parsed.error.issues[0]?.message || "Check the highlighted fields",
   };
 }
 
@@ -30,40 +30,40 @@ const emailField = z
   .string()
   .trim()
   .toLowerCase()
-  .min(1, "El correo electrónico es obligatorio")
-  .email("Ingresa un correo electrónico válido")
-  .max(160, "Correo demasiado largo");
+  .min(1, "Email is required")
+  .email("Enter a valid email address")
+  .max(160, "Email is too long");
 
 const optionalPhoneField = z
   .string()
   .trim()
-  .max(40, "Teléfono demasiado largo")
+  .max(40, "Phone number is too long")
   .refine(
     (v) => v === "" || /^[+\d\s().-]{7,40}$/.test(v),
-    "Ingresa un número de teléfono válido"
+    "Enter a valid phone number"
   );
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, "Ingresa tu contraseña").max(128),
+  password: z.string().min(1, "Enter your password").max(128),
 });
 
 export const registerSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "Ingresa tu nombre completo (mín. 2 caracteres)")
+    .min(2, "Enter your full name (min. 2 characters)")
     .max(120),
   email: emailField,
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa la dirección de tu propiedad")
+    .min(5, "Enter your property address")
     .max(240),
   phone: optionalPhoneField.optional().default(""),
   password: z
     .string()
-    .min(6, "La contraseña debe tener al menos 6 caracteres")
+    .min(6, "Password must be at least 6 characters")
     .max(128),
 });
 
@@ -71,12 +71,12 @@ export const updateProfileSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(2, "Name must be at least 2 characters")
     .max(120),
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa una dirección válida")
+    .min(5, "Enter a valid address")
     .max(240),
   phone: optionalPhoneField.optional().default(""),
 });
@@ -85,12 +85,12 @@ export const clientRequestSchema = z.object({
   address: z
     .string()
     .trim()
-    .min(5, "Ingresa la dirección del servicio")
+    .min(5, "Enter the service address")
     .max(240),
   description: z
     .string()
     .trim()
-    .min(6, "Describe brevemente lo que necesitas (mín. 6 caracteres)")
+    .min(6, "Briefly describe what you need (min. 6 characters)")
     .max(2000),
 });
 
@@ -100,15 +100,15 @@ export const signProposalSchema = z
     typedName: z
       .string()
       .trim()
-      .min(2, "Escribe tu nombre completo (mín. 2 caracteres)")
+      .min(2, "Enter your full name (min. 2 characters)")
       .max(120),
     acceptedTerms: z.literal(true, {
-      message: "Debes aceptar los términos del acuerdo para firmar",
+      message: "You must accept the agreement terms to sign",
     }),
     hasStroke: z.boolean(),
   })
   .refine((d) => d.method !== "DRAW" || d.hasStroke, {
-    message: "Dibuja tu firma en pantalla o cambia a 'Escribir nombre'",
+    message: "Draw your signature on screen or switch to 'Type name'",
     path: ["signature"],
   });
 
@@ -116,38 +116,38 @@ export const createProposalSchema = z.object({
   clientName: z
     .string()
     .trim()
-    .min(2, "Nombre del cliente obligatorio")
+    .min(2, "Client name is required")
     .max(120),
   clientEmail: emailField,
   address: z
     .string()
     .trim()
-    .min(5, "Dirección del servicio obligatoria")
+    .min(5, "Service address is required")
     .max(240),
   title: z
     .string()
     .trim()
-    .min(3, "Título del servicio obligatorio")
+    .min(3, "Service title is required")
     .max(160),
   itemDescription: z
     .string()
     .trim()
-    .min(2, "Describe el concepto principal")
+    .min(2, "Describe the main line item")
     .max(240),
   quantity: z
     .string()
     .transform((v) => Number(v))
-    .refine((n) => Number.isFinite(n) && n > 0, "Cantidad debe ser > 0"),
+    .refine((n) => Number.isFinite(n) && n > 0, "Quantity must be greater than 0"),
   unitPrice: z
     .string()
     .transform((v) => Number(v))
-    .refine((n) => Number.isFinite(n) && n >= 0, "Precio unitario inválido"),
+    .refine((n) => Number.isFinite(n) && n >= 0, "Invalid unit price"),
   taxRate: z
     .string()
     .transform((v) => (v.trim() === "" ? 0 : Number(v)))
     .refine(
       (n) => Number.isFinite(n) && n >= 0 && n <= 30,
-      "Impuesto debe estar entre 0 y 30%"
+      "Tax must be between 0 and 30%"
     ),
 });
 
@@ -156,19 +156,19 @@ export const sandboxCardSchema = z
     holderName: z
       .string()
       .trim()
-      .min(2, "Ingresa el nombre del titular")
+      .min(2, "Enter the cardholder name")
       .max(120),
     cardNumber: z
       .string()
       .transform((v) => v.replace(/\D/g, ""))
       .refine(
         (digits) => digits.length >= 13 && digits.length <= 16,
-        "Número de prueba inválido (13 a 16 dígitos)"
+        "Invalid test card number (13 to 16 digits)"
       ),
     expiry: z
       .string()
       .trim()
-      .regex(/^\d{2}\s*\/\s*\d{2,4}$/, "Usa el formato MM/AA"),
+      .regex(/^\d{2}\s*\/\s*\d{2,4}$/, "Use the MM/YY format"),
   })
   .superRefine((data, ctx) => {
     const match = data.expiry.match(/^(\d{2})\s*\/\s*(\d{2,4})$/);
@@ -181,7 +181,7 @@ export const sandboxCardSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["expiry"],
-        message: "El mes debe estar entre 01 y 12",
+        message: "Month must be between 01 and 12",
       });
       return;
     }
@@ -192,7 +192,7 @@ export const sandboxCardSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["expiry"],
-        message: "La tarjeta está vencida",
+        message: "This card has expired",
       });
     }
   });

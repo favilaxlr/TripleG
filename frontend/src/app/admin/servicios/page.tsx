@@ -14,13 +14,13 @@ export default function AdminServicesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-primary">
-          Servicios y precios
+          Services and prices
         </h1>
         <p className="mt-1 text-sm text-slate">
-          Lista de precios por categoría. Los nombres se mantienen en inglés.
+          Price list by category. Product names stay in English.
         </p>
         <p className="mt-2 text-sm font-medium text-primary">
-          {count === null ? "Cargando servicios…" : `${count} servicios`}
+          {count === null ? "Loading services…" : `${count} services`}
         </p>
       </div>
 

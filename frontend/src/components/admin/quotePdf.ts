@@ -44,7 +44,7 @@ type Cursor = { page: PDFPage; y: number };
 export function quotePdfFileName(quoteNumber: string, clientName: string): string {
   const raw = (quoteNumber.trim() || clientName.trim() || "TripleG").slice(0, 40);
   const safe = raw.replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-") || "TripleG";
-  return `Cotizacion-${safe}.pdf`;
+  return `Quote-${safe}.pdf`;
 }
 
 export function pngBytesFromDataUrl(dataUrl: string): Uint8Array | null {
@@ -61,7 +61,7 @@ export function pngBytesFromDataUrl(dataUrl: string): Uint8Array | null {
 export async function buildQuotePdf(input: QuotePdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(
-    `Cotizacion ${input.quoteNumber.trim() || input.clientName.trim() || "Triple G"}`.trim()
+    `Quote ${input.quoteNumber.trim() || input.clientName.trim() || "Triple G"}`.trim()
   );
   pdf.setAuthor("Triple G Landscaping & Irrigation");
 
@@ -384,7 +384,7 @@ function drawSignature(
   bold: PDFFont
 ) {
   const agreement =
-    "Al firmar, el cliente confirma que está de acuerdo con los servicios, el total y la forma de pago de esta cotización.";
+    "By signing, the client confirms they agree with the services, the total, and the payment method for this quote.";
   const agreementLines = wrapText(agreement, regular, 9, CONTENT_W);
   const imageHeight = signature ? 58 : 28;
   const blockHeight = 18 + agreementLines.length * 12 + 10 + imageHeight + 36;
@@ -397,7 +397,7 @@ function drawSignature(
     color: RULE,
   });
   cursor.y -= 18;
-  cursor.page.drawText("Firma del cliente", {
+  cursor.page.drawText("Client signature", {
     x: MARGIN,
     y: cursor.y,
     size: 11,
@@ -428,7 +428,7 @@ function drawSignature(
       height,
     });
     cursor.y -= height + 8;
-    cursor.page.drawText("El cliente firmó y está de acuerdo con esta cotización.", {
+    cursor.page.drawText("The client signed and agrees with this quote.", {
       x: MARGIN,
       y: cursor.y,
       size: 9,
@@ -447,14 +447,14 @@ function drawSignature(
   }
 
   const signer = input.signerName.trim() || input.clientName.trim();
-  cursor.page.drawText(`Nombre: ${fitText(signer, regular, 10, 280)}`, {
+  cursor.page.drawText(`Name: ${fitText(signer, regular, 10, 280)}`, {
     x: MARGIN,
     y: cursor.y,
     size: 10,
     font: regular,
     color: INK,
   });
-  const dateLabel = `Fecha: ${pdfText(input.date)}`;
+  const dateLabel = `Date: ${pdfText(input.date)}`;
   cursor.page.drawText(dateLabel, {
     x: PAGE_W - MARGIN - regular.widthOfTextAtSize(dateLabel, 10),
     y: cursor.y,

@@ -121,22 +121,22 @@ async function createPriceService(
   const body = req.body as Record<string, unknown>;
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (!name) {
-    res.status(400).json({ message: "El nombre es obligatorio" });
+    res.status(400).json({ message: "Name is required" });
     return;
   }
   if (!isPriceCategory(body.category)) {
-    res.status(400).json({ message: "Categoría no válida" });
+    res.status(400).json({ message: "Invalid category" });
     return;
   }
   if (!isPriceCents(body.priceCents)) {
     res.status(400).json({
-      message: "priceCents debe ser un entero mayor o igual a 0",
+      message: "priceCents must be an integer greater than or equal to 0",
     });
     return;
   }
   const unit = body.unit === undefined ? "fixed" : body.unit;
   if (!isPriceUnit(unit)) {
-    res.status(400).json({ message: "La unidad debe ser fixed u hour" });
+    res.status(400).json({ message: "Unit must be fixed or hour" });
     return;
   }
 
@@ -168,7 +168,7 @@ async function createPriceService(
   } catch (err) {
     if (isDuplicateKey(err)) {
       res.status(409).json({
-        message: "Ya existe un servicio con ese nombre en la categoría",
+        message: "A service with that name already exists in this category",
       });
       return;
     }
@@ -224,7 +224,7 @@ async function updatePriceService(
 
   if (body.name !== undefined) {
     if (typeof body.name !== "string" || !body.name.trim()) {
-      res.status(400).json({ message: "El nombre es obligatorio" });
+      res.status(400).json({ message: "Name is required" });
       return;
     }
     updates.name = body.name.trim();
@@ -233,7 +233,7 @@ async function updatePriceService(
 
   if (body.category !== undefined) {
     if (!isPriceCategory(body.category)) {
-      res.status(400).json({ message: "Categoría no válida" });
+      res.status(400).json({ message: "Invalid category" });
       return;
     }
     updates.category = body.category;
@@ -242,7 +242,7 @@ async function updatePriceService(
   if (body.priceCents !== undefined) {
     if (!isPriceCents(body.priceCents)) {
       res.status(400).json({
-        message: "priceCents debe ser un entero mayor o igual a 0",
+        message: "priceCents must be an integer greater than or equal to 0",
       });
       return;
     }
@@ -252,7 +252,7 @@ async function updatePriceService(
 
   if (body.unit !== undefined) {
     if (!isPriceUnit(body.unit)) {
-      res.status(400).json({ message: "La unidad debe ser fixed u hour" });
+      res.status(400).json({ message: "Unit must be fixed or hour" });
       return;
     }
     updates.unit = body.unit;
@@ -260,14 +260,14 @@ async function updatePriceService(
 
   if (body.active !== undefined) {
     if (typeof body.active !== "boolean") {
-      res.status(400).json({ message: "active debe ser booleano" });
+      res.status(400).json({ message: "active must be a boolean" });
       return;
     }
     updates.active = body.active;
     updates.isActive = body.active;
   } else if (body.isActive !== undefined) {
     if (typeof body.isActive !== "boolean") {
-      res.status(400).json({ message: "isActive debe ser booleano" });
+      res.status(400).json({ message: "isActive must be a boolean" });
       return;
     }
     updates.active = body.isActive;
@@ -280,14 +280,14 @@ async function updatePriceService(
       runValidators: true,
     });
     if (!service) {
-      res.status(404).json({ message: "Servicio no encontrado" });
+      res.status(404).json({ message: "Service not found" });
       return;
     }
     res.json({ service: toPriceDto(service) });
   } catch (err) {
     if (isDuplicateKey(err)) {
       res.status(409).json({
-        message: "Ya existe un servicio con ese nombre en la categoría",
+        message: "A service with that name already exists in this category",
       });
       return;
     }
@@ -301,7 +301,7 @@ export async function updateService(
 ): Promise<void> {
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
-    res.status(400).json({ message: "Id de servicio no válido" });
+    res.status(400).json({ message: "Invalid service ID" });
     return;
   }
 
@@ -346,7 +346,7 @@ export async function deactivateService(
 ): Promise<void> {
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
-    res.status(400).json({ message: "Id de servicio no válido" });
+    res.status(400).json({ message: "Invalid service ID" });
     return;
   }
 

@@ -15,7 +15,7 @@ function centsToInput(priceCents: number): string {
   return `${dollars}.${String(remainder).padStart(2, "0")}`;
 }
 
-/** Convierte un monto USD ("1,274.00") a centavos enteros, sin error de flotante. */
+/** Converts a USD amount ("1,274.00") to integer cents without floating-point error. */
 function inputToCents(raw: string): number | null {
   const value = raw.trim().replace(/[$,\s]/g, "");
   if (!/^\d+(\.\d{0,2})?$/.test(value)) return null;
@@ -47,7 +47,7 @@ export function ServicePrices({
     const token = getToken();
     if (!token) {
       setLoading(false);
-      setError("No hay sesión activa.");
+      setError("No active session.");
       return;
     }
     setLoading(true);
@@ -60,7 +60,7 @@ export function ServicePrices({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudieron cargar los precios de servicios."
+          : "Could not load service prices."
       );
     } finally {
       setLoading(false);
@@ -113,7 +113,7 @@ export function ServicePrices({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudo actualizar el servicio."
+          : "Could not update the service."
       );
     } finally {
       setBusyId(null);
@@ -133,7 +133,7 @@ export function ServicePrices({
     const priceCents = inputToCents(draft);
     if (priceCents === null) {
       setEditError(
-        "Escribe un precio válido en dólares, con hasta dos decimales."
+        "Enter a valid price in dollars, with up to two decimal places."
       );
       return;
     }
@@ -149,7 +149,7 @@ export function ServicePrices({
       setEditing(null);
     } catch (err) {
       setEditError(
-        err instanceof Error ? err.message : "No se pudo guardar el precio."
+        err instanceof Error ? err.message : "Could not save the price."
       );
     } finally {
       setBusyId(null);
@@ -161,26 +161,26 @@ export function ServicePrices({
       {!hideHeading && (
         <div>
           <h2 className="text-2xl font-semibold text-primary">
-            Precios de servicios
+            Service prices
           </h2>
           <p className="mt-1 text-sm text-slate">
-            Lista de partidas por categoría. Los nombres se mantienen en inglés.
+            Line items by category. Product names stay in English.
           </p>
         </div>
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <label className="flex-1 text-sm text-slate">
-          <span className="mb-1 block">Buscar por nombre</span>
+          <span className="mb-1 block">Search by name</span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ej. Replace Head"
+            placeholder="e.g. Replace Head"
             className="w-full border border-border bg-white px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
           />
         </label>
         <label className="text-sm text-slate sm:w-56">
-          <span className="mb-1 block">Categoría</span>
+          <span className="mb-1 block">Category</span>
           <select
             value={category}
             onChange={(event) =>
@@ -188,7 +188,7 @@ export function ServicePrices({
             }
             className="w-full border border-border bg-white px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
           >
-            <option value="ALL">Todas las categorías</option>
+            <option value="ALL">All categories</option>
             {PRICE_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
                 {cat}
@@ -205,14 +205,14 @@ export function ServicePrices({
       )}
 
       {loading && (
-        <p className="text-sm text-slate">Cargando precios de servicios…</p>
+        <p className="text-sm text-slate">Loading service prices…</p>
       )}
 
       {!loading && !error && groups.length === 0 && (
         <p className="border border-border bg-white px-4 py-6 text-sm text-slate">
           {services.length === 0
-            ? "No hay precios cargados. Ejecuta el seed de precios en el backend."
-            : "No hay servicios que coincidan con la búsqueda."}
+            ? "No prices loaded. Run the price seed on the backend."
+            : "No services match this search."}
         </p>
       )}
 
@@ -232,11 +232,11 @@ export function ServicePrices({
               <table className="min-w-full text-left text-sm">
                 <thead className="border-b border-border bg-primary/95 text-xs uppercase tracking-wide text-white">
                   <tr>
-                    <th className="px-4 py-2 font-medium">Servicio</th>
-                    <th className="px-4 py-2 font-medium">Precio</th>
+                    <th className="px-4 py-2 font-medium">Service</th>
+                    <th className="px-4 py-2 font-medium">Price</th>
                     {(canEdit || onAdd) && (
                       <th className="px-4 py-2 text-right font-medium">
-                        Acciones
+                        Actions
                       </th>
                     )}
                   </tr>
@@ -254,7 +254,7 @@ export function ServicePrices({
                         {service.name}
                         {!service.active && (
                           <span className="ml-2 text-xs uppercase tracking-wide text-slate">
-                            Inactivo
+                            Inactive
                           </span>
                         )}
                       </td>
@@ -271,7 +271,7 @@ export function ServicePrices({
                                 className="px-3 py-1.5 text-xs"
                                 onClick={() => onAdd(service)}
                               >
-                                Agregar
+                                Add
                               </Button>
                             )}
                             {canEdit && (
@@ -283,7 +283,7 @@ export function ServicePrices({
                                   disabled={busyId === service._id}
                                   onClick={() => openEdit(service)}
                                 >
-                                  Editar
+                                  Edit
                                 </Button>
                                 <ActiveSwitch
                                   service={service}
@@ -308,7 +308,7 @@ export function ServicePrices({
                     <p className="font-medium text-carbon">{service.name}</p>
                     {!service.active && (
                       <span className="text-xs uppercase tracking-wide text-slate">
-                        Inactivo
+                        Inactive
                       </span>
                     )}
                   </div>
@@ -325,7 +325,7 @@ export function ServicePrices({
                             className="px-3 py-1.5 text-xs"
                             onClick={() => onAdd(service)}
                           >
-                            Agregar
+                            Add
                           </Button>
                         )}
                         {canEdit && (
@@ -336,7 +336,7 @@ export function ServicePrices({
                             disabled={busyId === service._id}
                             onClick={() => openEdit(service)}
                           >
-                            Editar
+                            Edit
                           </Button>
                         )}
                       </div>
@@ -375,11 +375,11 @@ export function ServicePrices({
               id="edit-price-title"
               className="text-lg font-semibold text-primary"
             >
-              Editar precio
+              Edit price
             </h3>
             <p className="mt-1 text-sm text-slate">{editing.name}</p>
             <label className="mt-4 block text-sm text-slate">
-              Precio (USD)
+              Price (USD)
               <input
                 inputMode="decimal"
                 value={draft}
@@ -389,7 +389,7 @@ export function ServicePrices({
             </label>
             {editing.unit === "hour" && (
               <p className="mt-2 text-xs text-slate">
-                Este servicio se cobra por hora.
+                This service is billed by the hour.
               </p>
             )}
             {editError && (
@@ -403,7 +403,7 @@ export function ServicePrices({
                 disabled={busyId === editing._id}
                 onClick={() => setEditing(null)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button
                 type="button"
@@ -412,7 +412,7 @@ export function ServicePrices({
                 disabled={busyId === editing._id}
                 onClick={savePrice}
               >
-                Guardar
+                Save
               </Button>
             </div>
           </div>
@@ -438,8 +438,8 @@ function ActiveSwitch({
       aria-checked={service.active}
       aria-label={
         service.active
-          ? `Desactivar ${service.name}`
-          : `Activar ${service.name}`
+          ? `Deactivate ${service.name}`
+          : `Activate ${service.name}`
       }
       disabled={disabled}
       onClick={onToggle}

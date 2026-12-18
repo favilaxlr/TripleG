@@ -43,7 +43,7 @@ export function QuoteBuilder({
     const token = getToken();
     if (!token) {
       setLoading(false);
-      setError("No hay sesión activa.");
+      setError("No active session.");
       return;
     }
     setLoading(true);
@@ -55,7 +55,7 @@ export function QuoteBuilder({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudieron cargar los servicios."
+          : "Could not load services."
       );
     } finally {
       setLoading(false);
@@ -96,7 +96,7 @@ export function QuoteBuilder({
   const totalCents = quoteTotalCents(lines);
   const serviceCount = lines.length;
   const countLabel =
-    serviceCount === 1 ? "1 servicio" : `${serviceCount} servicios`;
+    serviceCount === 1 ? "1 service" : `${serviceCount} services`;
 
   function toggleCategory(category: PriceCategory) {
     setOpenCategories((current) =>
@@ -114,7 +114,7 @@ export function QuoteBuilder({
   async function generateQuote() {
     const token = getToken();
     if (!token) {
-      setError("No hay sesión activa.");
+      setError("No active session.");
       return;
     }
     setNumbering(true);
@@ -127,7 +127,7 @@ export function QuoteBuilder({
       setError(
         err instanceof Error
           ? err.message
-          : "No se pudo asignar el número de cotización."
+          : "Could not assign the quote number."
       );
     } finally {
       setNumbering(false);
@@ -145,7 +145,7 @@ export function QuoteBuilder({
       >
         <List className="h-4 w-4" aria-hidden />
         <span className="text-xs font-semibold tracking-widest [writing-mode:vertical-rl]">
-          Servicios
+          Services
         </span>
         {serviceCount > 0 && (
           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-white">
@@ -157,7 +157,7 @@ export function QuoteBuilder({
       {open && (
         <button
           type="button"
-          aria-label="Cerrar cotizador"
+          aria-label="Close quote builder"
           className="fixed inset-0 z-40 bg-carbon/40"
           onClick={closePanel}
         />
@@ -178,11 +178,11 @@ export function QuoteBuilder({
       >
         <header className="flex items-center justify-between bg-primary px-4 py-3 text-white">
           <h2 id={titleId} className="text-sm font-semibold tracking-wide">
-            Cotizador de servicios
+            Service quote builder
           </h2>
           <button
             type="button"
-            aria-label="Cerrar"
+            aria-label="Close"
             onClick={closePanel}
             className="rounded p-1"
           >
@@ -194,18 +194,18 @@ export function QuoteBuilder({
           <section className="flex min-h-0 flex-1 flex-col border-border md:border-r">
             <div className="border-b border-border bg-white px-4 py-3">
               <label className="block text-sm text-slate">
-                <span className="mb-1 block">Buscar por nombre</span>
+                <span className="mb-1 block">Search by name</span>
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Ej. Replace Head"
+                  placeholder="e.g. Replace Head"
                   className="w-full border border-border bg-white px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
                 />
               </label>
             </div>
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
               {loading && (
-                <p className="text-sm text-slate">Cargando servicios…</p>
+                <p className="text-sm text-slate">Loading services…</p>
               )}
               {error && (
                 <p className="border border-border bg-white px-4 py-3 text-sm text-red-700">
@@ -215,8 +215,8 @@ export function QuoteBuilder({
               {!loading && !error && groups.length === 0 && (
                 <p className="border border-border bg-white px-4 py-6 text-sm text-slate">
                   {services.length === 0
-                    ? "No hay servicios activos."
-                    : "No hay servicios que coincidan con la búsqueda."}
+                    ? "No active services."
+                    : "No services match this search."}
                 </p>
               )}
               {groups.map((group) => {
@@ -235,7 +235,7 @@ export function QuoteBuilder({
                     >
                       <span>{group.category}</span>
                       <span className="text-xs font-medium text-white/80">
-                        {expanded ? "Ocultar" : "Ver"}
+                        {expanded ? "Hide" : "Show"}
                       </span>
                     </button>
                     {expanded && (
@@ -245,7 +245,7 @@ export function QuoteBuilder({
                             <button
                               type="button"
                               onClick={() => dispatch({ type: "add", service })}
-                              aria-label={`Agregar ${service.name}`}
+                              aria-label={`Add ${service.name}`}
                               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
                             >
                               <span className="font-medium text-carbon">
@@ -271,7 +271,7 @@ export function QuoteBuilder({
           <section className="flex min-h-[40%] flex-1 flex-col bg-white md:min-h-0">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <h3 className="text-sm font-semibold text-primary">
-                Cotización actual
+                Current quote
               </h3>
               <Button
                 type="button"
@@ -280,15 +280,15 @@ export function QuoteBuilder({
                 disabled={serviceCount === 0 || confirmClear}
                 onClick={() => setConfirmClear(true)}
               >
-                Vaciar lista
+                Clear list
               </Button>
             </div>
 
             {confirmClear && (
               <div className="border-b border-border bg-ice px-4 py-3 text-sm">
                 <p className="text-carbon">
-                  ¿Vaciar la lista? Se quitarán todos los servicios de esta
-                  cotización.
+                  Clear the list? All services on this quote will be
+                  removed.
                 </p>
                 <div className="mt-3 flex justify-end gap-2">
                   <Button
@@ -297,7 +297,7 @@ export function QuoteBuilder({
                     className="px-3 py-1.5"
                     onClick={() => setConfirmClear(false)}
                   >
-                    Cancelar
+                    Cancel
                   </Button>
                   <Button
                     type="button"
@@ -308,7 +308,7 @@ export function QuoteBuilder({
                       setConfirmClear(false);
                     }}
                   >
-                    Sí, vaciar
+                    Yes, clear
                   </Button>
                 </div>
               </div>
@@ -317,7 +317,7 @@ export function QuoteBuilder({
             <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
               {serviceCount === 0 && (
                 <li className="px-4 py-8 text-sm text-slate">
-                  Aún no has agregado servicios
+                  You have not added any services yet
                 </li>
               )}
               {lines.map((line) => (
@@ -332,7 +332,7 @@ export function QuoteBuilder({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        aria-label={`Disminuir cantidad de ${line.name}`}
+                        aria-label={`Decrease quantity of ${line.name}`}
                         disabled={line.steps <= 1}
                         onClick={() =>
                           dispatch({
@@ -350,7 +350,7 @@ export function QuoteBuilder({
                       </span>
                       <button
                         type="button"
-                        aria-label={`Aumentar cantidad de ${line.name}`}
+                        aria-label={`Increase quantity of ${line.name}`}
                         onClick={() =>
                           dispatch({
                             type: "increment",
@@ -368,7 +368,7 @@ export function QuoteBuilder({
                       </span>
                       <button
                         type="button"
-                        aria-label={`Quitar ${line.name}`}
+                        aria-label={`Remove ${line.name}`}
                         onClick={() =>
                           dispatch({
                             type: "remove",
@@ -377,7 +377,7 @@ export function QuoteBuilder({
                         }
                         className="text-xs text-slate underline"
                       >
-                        Quitar
+                        Remove
                       </button>
                     </div>
                   </div>
@@ -405,7 +405,7 @@ export function QuoteBuilder({
               disabled={serviceCount === 0 || numbering}
               onClick={() => void generateQuote()}
             >
-              {numbering ? "Asignando número..." : "Generar cotización"}
+              {numbering ? "Assigning number..." : "Generate quote"}
             </Button>
           </div>
         </footer>

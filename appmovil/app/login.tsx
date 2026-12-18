@@ -66,7 +66,7 @@ export default function LoginScreen() {
       await login(check.data.email, check.data.password);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo iniciar sesión"
+        err instanceof Error ? err.message : "Could not sign in"
       );
     } finally {
       setLoading(false);
@@ -98,7 +98,7 @@ export default function LoginScreen() {
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo registrar la cuenta"
+        err instanceof Error ? err.message : "Could not create the account"
       );
     } finally {
       setLoading(false);
@@ -128,12 +128,12 @@ export default function LoginScreen() {
               accessibilityLabel="Triple G Landscaping and Irrigation LLC"
             />
             <Text className="mt-3 text-2xl font-semibold text-primary">
-              {mode === "login" ? "Iniciar sesión" : "Registrar una cuenta"}
+              {mode === "login" ? "Sign in" : "Create an account"}
             </Text>
             <Text className="mt-1 text-center text-sm leading-5 text-slate">
               {mode === "login"
-                ? "Un solo acceso para clientes y cuadrillas técnicas."
-                : "Crea tu perfil de cliente para agendar y gestionar tu jardín."}
+                ? "One login for clients and field crews."
+                : "Create your client profile to schedule and manage your garden."}
             </Text>
           </View>
 
@@ -141,7 +141,7 @@ export default function LoginScreen() {
             {mode === "register" ? (
               <>
                 <Text className="mb-1.5 text-xs font-medium uppercase tracking-[1px] text-slate">
-                  Nombre completo *
+                  Full name *
                 </Text>
                 <TextInput
                   value={name}
@@ -149,7 +149,7 @@ export default function LoginScreen() {
                     setName(v);
                     clearField("name");
                   }}
-                  placeholder="Ej. María González"
+                  placeholder="e.g. Maria Gonzalez"
                   placeholderTextColor={colors.slate}
                   className="border px-3 py-2.5 text-sm text-carbon"
                   style={{
@@ -169,7 +169,7 @@ export default function LoginScreen() {
                 mode === "register" ? "mt-3.5" : ""
               }`}
             >
-              Correo electrónico *
+              Email *
             </Text>
             <TextInput
               autoCapitalize="none"
@@ -179,7 +179,7 @@ export default function LoginScreen() {
                 setEmail(v);
                 clearField("email");
               }}
-              placeholder="tu@correo.com"
+              placeholder="you@email.com"
               placeholderTextColor={colors.slate}
               className="border px-3 py-2.5 text-sm text-carbon"
               style={{
@@ -195,7 +195,7 @@ export default function LoginScreen() {
             {mode === "register" ? (
               <>
                 <Text className="mb-1.5 mt-3.5 text-xs font-medium uppercase tracking-[1px] text-slate">
-                  Dirección de la propiedad *
+                  Property address *
                 </Text>
                 <TextInput
                   value={address}
@@ -203,7 +203,7 @@ export default function LoginScreen() {
                     setAddress(v);
                     clearField("address");
                   }}
-                  placeholder="Calle, número y ciudad"
+                  placeholder="Street, number, and city"
                   placeholderTextColor={colors.slate}
                   className="border px-3 py-2.5 text-sm text-carbon"
                   style={{
@@ -219,7 +219,7 @@ export default function LoginScreen() {
                 ) : null}
 
                 <Text className="mb-1.5 mt-3.5 text-xs font-medium uppercase tracking-[1px] text-slate">
-                  Teléfono (opcional)
+                  Phone (optional)
                 </Text>
                 <TextInput
                   keyboardType="phone-pad"
@@ -245,11 +245,11 @@ export default function LoginScreen() {
 
             <View className="mb-1.5 mt-3.5 flex-row items-center justify-between">
               <Text className="text-xs font-medium uppercase tracking-[1px] text-slate">
-                Contraseña {mode === "register" ? "(mín. 6) *" : "*"}
+                Password {mode === "register" ? "(min. 6) *" : "*"}
               </Text>
               <Pressable onPress={() => setShowPassword((v) => !v)}>
                 <Text className="text-xs font-medium text-primary">
-                  {showPassword ? "Ocultar" : "Mostrar"}
+                  {showPassword ? "Hide" : "Show"}
                 </Text>
               </Pressable>
             </View>
@@ -284,13 +284,13 @@ export default function LoginScreen() {
               {mode === "login" ? (
                 <>
                   <Button
-                    label="Iniciar sesión"
+                    label="Sign in"
                     variant="accent"
                     onPress={onLogin}
                     loading={loading}
                   />
                   <Button
-                    label="Registrar una cuenta"
+                    label="Create an account"
                     variant="outline"
                     onPress={() => switchMode("register")}
                     disabled={loading}
@@ -299,13 +299,13 @@ export default function LoginScreen() {
               ) : (
                 <>
                   <Button
-                    label="Crear cuenta de cliente"
+                    label="Create client account"
                     variant="accent"
                     onPress={onRegister}
                     loading={loading}
                   />
                   <Button
-                    label="Ya tengo cuenta · Iniciar sesión"
+                    label="I already have an account · Sign in"
                     variant="outline"
                     onPress={() => switchMode("login")}
                     disabled={loading}

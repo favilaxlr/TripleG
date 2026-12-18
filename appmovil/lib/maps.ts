@@ -29,10 +29,10 @@ export async function openWhatsAppEnCamino(
 ) {
   const digits = phone.replace(/\D/g, "");
   if (!digits) return;
-  const greeting = clientName ? `Hola ${clientName.split(" ")[0]}` : "Hola";
-  const job = serviceTitle ? ` para tu servicio de ${serviceTitle}` : "";
+  const greeting = clientName ? `Hi ${clientName.split(" ")[0]}` : "Hi";
+  const job = serviceTitle ? ` for your ${serviceTitle} service` : "";
   const text = encodeURIComponent(
-    `${greeting}, somos del equipo técnico de Triple G Landscaping. Vamos en camino${job}.`
+    `${greeting}, this is the Triple G Landscaping technical team. We are on the way${job}.`
   );
   await Linking.openURL(`https://wa.me/${digits}?text=${text}`);
 }

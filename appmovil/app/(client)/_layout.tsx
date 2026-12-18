@@ -77,37 +77,37 @@ export default function ClientLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Mi servicio",
+          title: "My service",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="INI" focused={focused} />
           ),
-          tabBarLabel: "Inicio",
+          tabBarLabel: "Home",
         }}
       />
       <Tabs.Screen
         name="request"
         options={{
-          title: "Solicitar",
+          title: "Request",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="SOL" focused={focused} />
           ),
-          tabBarLabel: "Solicitar",
+          tabBarLabel: "Request",
         }}
       />
       <Tabs.Screen
         name="garden"
         options={{
-          title: "Mi Jardín",
+          title: "My garden",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="JAR" focused={focused} />
           ),
-          tabBarLabel: "Jardín",
+          tabBarLabel: "Garden",
         }}
       />
       <Tabs.Screen
         name="plan"
         options={{
-          title: "Mi plan",
+          title: "My plan",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="PLN" focused={focused} />
           ),
@@ -117,11 +117,11 @@ export default function ClientLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Mi perfil",
+          title: "My profile",
           tabBarIcon: ({ focused }) => (
             <TabBadge code="USR" focused={focused} />
           ),
-          tabBarLabel: "Perfil",
+          tabBarLabel: "Profile",
         }}
       />
     </Tabs>

@@ -13,7 +13,7 @@ export function validateBody<T extends z.ZodType>(schema: T) {
         }
       }
       const firstMessage =
-        parsed.error.issues[0]?.message || "Datos de entrada inválidos";
+        parsed.error.issues[0]?.message || "Invalid input data";
       res.status(400).json({
         message: firstMessage,
         fieldErrors,

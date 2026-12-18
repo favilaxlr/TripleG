@@ -20,7 +20,7 @@ export default function AdminUsersPage() {
       setError(null);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudieron cargar usuarios"
+        err instanceof Error ? err.message : "Could not load users"
       );
     } finally {
       setLoading(false);
@@ -35,14 +35,14 @@ export default function AdminUsersPage() {
     <div>
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-          Administración de Accesos
+          Access Administration
         </p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-primary">
-          Usuarios
+          Users
         </h1>
         <p className="mt-1.5 text-sm text-slate">
-          Administra cuentas de clientes, técnicos de campo y administradores
-          con validación y protección de historial.
+          Manage client, field technician, and administrator accounts
+          with validation and history protection.
         </p>
       </div>
 
@@ -53,7 +53,7 @@ export default function AdminUsersPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-slate">Cargando usuarios…</p>
+        <p className="text-sm text-slate">Loading users…</p>
       ) : (
         <UsersManager users={users} token={token} onChanged={load} />
       )}

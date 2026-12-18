@@ -17,39 +17,39 @@ export function Footer() {
             />
           </div>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
-            Triple G Landscaping and Irrigation LLC — ingeniería en riego
-            automatizado, paisajismo residencial/comercial y mantenimiento.
+            Triple G Landscaping and Irrigation LLC — automated irrigation,
+            residential and commercial landscaping, and maintenance.
           </p>
         </div>
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-            Navegación
+            Navigation
           </p>
           <ul className="mt-4 space-y-2.5 text-sm text-white/80">
             <li>
               <a href="#servicios" className="hover:text-white">
-                Servicios
+                Services
               </a>
             </li>
             <li>
               <a href="#proyectos" className="hover:text-white">
-                Antes y después
+                Before and after
               </a>
             </li>
             <li>
               <a href="#planes" className="hover:text-white">
-                Planes de mantenimiento
+                Maintenance plans
               </a>
             </li>
             <li>
               <a href="#cotizar" className="hover:text-white">
-                Solicitar cotización
+                Request a quote
               </a>
             </li>
             <li>
               <a href="#area" className="hover:text-white">
-                Área de cobertura
+                Service area
               </a>
             </li>
           </ul>
@@ -57,19 +57,19 @@ export function Footer() {
 
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
-            Operaciones
+            Operations
           </p>
           <p className="mt-4 text-sm text-white/80">
             Lewisville, Texas · DFW Metroplex
           </p>
           <p className="mt-1 text-xs text-white/60">
-            Lun – Sáb · 7:00 AM – 6:00 PM
+            Mon – Sat · 7:00 AM – 6:00 PM
           </p>
           <Link
             href="/login"
             className="mt-5 inline-flex items-center gap-1.5 border border-white/30 px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] text-white transition hover:border-white"
           >
-            Iniciar sesión
+            Sign in
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -79,9 +79,9 @@ export function Footer() {
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-2 px-6 py-5 text-xs text-white/55 sm:flex-row">
           <span>
             © {new Date().getFullYear()} Triple G Landscaping and Irrigation
-            LLC. Todos los derechos reservados.
+            LLC. All rights reserved.
           </span>
-          <span>Riego · Paisajismo · Mantenimiento</span>
+          <span>Irrigation · Landscaping · Maintenance</span>
         </div>
       </div>
     </footer>

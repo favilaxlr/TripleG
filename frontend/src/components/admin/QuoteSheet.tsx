@@ -128,7 +128,7 @@ export function QuoteSheet({
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     } catch {
-      setPdfError("No se pudo crear el PDF.");
+      setPdfError("Could not create the PDF.");
     } finally {
       setSavingPdf(false);
     }
@@ -167,7 +167,7 @@ export function QuoteSheet({
 
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 print:hidden">
         <p className="text-sm font-medium text-primary">
-          Cotización{quoteNumber ? ` ${quoteNumber}` : ""}
+          Quote{quoteNumber ? ` ${quoteNumber}` : ""}
         </p>
         <div className="flex gap-2">
           <Button
@@ -176,7 +176,7 @@ export function QuoteSheet({
             className="px-3 py-2"
             onClick={onClose}
           >
-            Cerrar
+            Close
           </Button>
           <Button
             type="button"
@@ -185,7 +185,7 @@ export function QuoteSheet({
             disabled={savingPdf}
             onClick={() => void downloadPdf()}
           >
-            {savingPdf ? "Creando PDF..." : "Descargar PDF"}
+            {savingPdf ? "Creating PDF..." : "Download PDF"}
           </Button>
         </div>
       </div>
@@ -317,15 +317,15 @@ export function QuoteSheet({
 
         <section className="mt-8 border-t border-[#d7d7d7] pt-5">
           <p className="text-sm font-semibold text-primary">
-            Firma del cliente
+            Client signature
           </p>
           <p className="mt-1 text-sm text-[#374151]">
-            Al firmar, el cliente confirma que está de acuerdo con los
-            servicios, el total y la forma de pago de esta cotización.
+            By signing, the client confirms they agree with the
+            services, the total, and the payment method for this quote.
           </p>
 
           <label className="mt-3 block text-xs text-[#4b5563] print:hidden">
-            Nombre de quien firma
+            Signer's name
             <input
               value={signerName}
               onChange={(event) => setSignerName(event.target.value)}
@@ -337,7 +337,7 @@ export function QuoteSheet({
             <canvas
               ref={canvasRef}
               className="h-36 w-full touch-none"
-              aria-label="Área para la firma del cliente"
+              aria-label="Client signature area"
               onPointerDown={startDraw}
               onPointerMove={moveDraw}
               onPointerUp={endDraw}
@@ -345,7 +345,7 @@ export function QuoteSheet({
             />
             {!signature && (
               <span className="pointer-events-none absolute left-3 top-3 text-xs text-[#9ca3af]">
-                Firma aquí
+                Sign here
               </span>
             )}
           </div>
@@ -354,7 +354,7 @@ export function QuoteSheet({
             onClick={clearSignature}
             className="mt-2 text-xs text-slate underline print:hidden"
           >
-            Limpiar firma
+            Clear signature
           </button>
 
           {signature ? (
@@ -362,8 +362,8 @@ export function QuoteSheet({
               src={signature}
               alt={
                 signerName
-                  ? `Firma de ${signerName}`
-                  : "Firma del cliente"
+                  ? `Signature of ${signerName}`
+                  : "Client signature"
               }
               className="mt-2 hidden h-28 w-full object-contain object-left print:block"
             />
@@ -373,17 +373,17 @@ export function QuoteSheet({
 
           <div className="mt-3 flex items-end justify-between gap-6 text-sm">
             <p>
-              <span className="text-[#4b5563]">Nombre: </span>
+              <span className="text-[#4b5563]">Name: </span>
               <span className="font-medium">{signerName || clientName}</span>
             </p>
             <p>
-              <span className="text-[#4b5563]">Fecha: </span>
+              <span className="text-[#4b5563]">Date: </span>
               <span>{date}</span>
             </p>
           </div>
           {signature && (
             <p className="mt-2 text-xs font-medium text-primary">
-              El cliente firmó y está de acuerdo con esta cotización.
+              The client signed and agrees with this quote.
             </p>
           )}
         </section>

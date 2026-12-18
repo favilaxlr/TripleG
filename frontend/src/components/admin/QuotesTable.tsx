@@ -26,10 +26,10 @@ import { cn } from "@/lib/utils";
 const statuses: QuoteStatus[] = ["NEW", "VISITED", "QUOTED", "APPROVED"];
 
 const statusLabel: Record<QuoteStatus, string> = {
-  NEW: "Nueva",
-  VISITED: "Visitada",
-  QUOTED: "Cotizada",
-  APPROVED: "Aprobada",
+  NEW: "New",
+  VISITED: "Visited",
+  QUOTED: "Quoted",
+  APPROVED: "Approved",
 };
 
 const statusBadge: Record<QuoteStatus, string> = {
@@ -152,7 +152,7 @@ export function QuotesTable({
               : undefined,
           status: check.data.status,
         });
-        setFeedback("Cotización actualizada correctamente.");
+        setFeedback("Quote updated successfully.");
       } else {
         const fd = new FormData();
         fd.append("clientName", check.data.clientName);
@@ -175,13 +175,13 @@ export function QuotesTable({
             status: check.data.status,
           });
         }
-        setFeedback("Cotización creada correctamente.");
+        setFeedback("Quote created successfully.");
       }
       setModalOpen(false);
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar la cotización"
+        err instanceof Error ? err.message : "Could not save the quote"
       );
     } finally {
       setSavingForm(false);
@@ -191,7 +191,7 @@ export function QuotesTable({
   async function removeQuote(quote: QuoteRequest) {
     if (
       !window.confirm(
-        `¿Eliminar la cotización de ${quote.clientName}? Esta acción no se puede deshacer.`
+        `Delete the quote for ${quote.clientName}? This action cannot be undone.`
       )
     ) {
       return;
@@ -201,11 +201,11 @@ export function QuotesTable({
     setFeedback(null);
     try {
       await api.deleteQuote(token, quote._id);
-      setFeedback("Cotización eliminada.");
+      setFeedback("Quote deleted.");
       onChanged();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo eliminar la cotización"
+        err instanceof Error ? err.message : "Could not delete the quote"
       );
     } finally {
       setBusyId(null);
@@ -250,7 +250,7 @@ export function QuotesTable({
       await api.updateQuote(token, id, { status });
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar");
+      setError(err instanceof Error ? err.message : "Could not update");
     } finally {
       setBusyId(null);
     }
@@ -277,7 +277,7 @@ export function QuotesTable({
       setOpenConvertId(null);
       onChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al convertir");
+      setError(err instanceof Error ? err.message : "Could not convert");
     } finally {
       setBusyId(null);
     }
@@ -286,10 +286,10 @@ export function QuotesTable({
   return (
     <div className="space-y-4">
       <div className="border border-border bg-white px-4 py-3 text-xs text-slate">
-        <strong className="text-primary">Flujo recomendado:</strong> crea una{" "}
-        <strong>Propuesta formal</strong> para enviarla al cliente y que la
-        firme, o usa <strong>Aprobar directo (OT)</strong> si el trabajo ya fue
-        acordado y no requiere firma.
+        <strong className="text-primary">Recommended flow:</strong> create a{" "}
+        <strong>formal proposal</strong> to send to the client for
+        signature, or use <strong>Approve directly (WO)</strong> if the work is already
+        agreed and does not require a signature.
       </div>
       <div className="flex flex-col justify-between gap-3 border border-border bg-white p-4 sm:flex-row sm:items-center">
         <div className="flex flex-wrap gap-1.5">
@@ -305,7 +305,7 @@ export function QuotesTable({
                   : "border-border bg-ice text-slate hover:border-primary hover:text-primary"
               )}
             >
-              {s === "ALL" ? `Todas (${quotes.length})` : statusLabel[s]}
+              {s === "ALL" ? `All (${quotes.length})` : statusLabel[s]}
             </button>
           ))}
         </div>
@@ -317,7 +317,7 @@ export function QuotesTable({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar cliente o dirección…"
+              placeholder="Search client or address…"
               className="w-full border border-border bg-ice py-2 pl-9 pr-3 text-sm text-carbon outline-none transition focus:border-primary focus:bg-white"
             />
           </div>
@@ -328,7 +328,7 @@ export function QuotesTable({
             onClick={openCreateModal}
           >
             <Plus className="h-4 w-4" />
-            Nueva cotización
+            New quote
           </Button>
         </div>
       </div>
@@ -388,7 +388,7 @@ export function QuotesTable({
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={mediaUrl(img)}
-                            alt="Adjunto de cotización"
+                            alt="Quote attachment"
                             className="h-full w-full object-cover"
                           />
                         </a>
@@ -399,14 +399,14 @@ export function QuotesTable({
 
                 <div className="space-y-1 text-sm">
                   <p className="text-[11px] uppercase tracking-[0.14em] text-slate">
-                    Servicio
+                    Service
                   </p>
                   <p className="font-medium text-primary">
                     {quote.serviceType}
                   </p>
                   {quote.yardSize && (
                     <p className="text-xs text-slate">
-                      Área: {quote.yardSize}
+                      Area: {quote.yardSize}
                     </p>
                   )}
                   {quote.estimatedPrice != null && (
@@ -418,7 +418,7 @@ export function QuotesTable({
 
                 <div className="flex flex-col gap-2.5">
                   <select
-                    aria-label="Cambiar estado"
+                    aria-label="Change status"
                     className="w-full border border-border bg-ice px-3 py-2 text-xs font-medium uppercase tracking-wide text-carbon outline-none focus:border-primary"
                     value={quote.status}
                     disabled={busyId === quote._id}
@@ -438,13 +438,13 @@ export function QuotesTable({
                     className="inline-flex items-center justify-center gap-1.5 border border-primary bg-primary px-3 py-2 text-xs font-medium uppercase tracking-[0.12em] text-white transition hover:bg-primary/90"
                   >
                     <FileSignature className="h-3.5 w-3.5" />
-                    Enviar propuesta
+                    Send proposal
                   </Link>
 
                   {quote.status === "APPROVED" ? (
                     <span className="inline-flex items-center gap-1.5 border border-primary/20 bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
                       <CheckCircle2 className="h-3.5 w-3.5 text-accent" />
-                      Convertida a OT
+                      Converted to WO
                     </span>
                   ) : (
                     <Button
@@ -456,7 +456,7 @@ export function QuotesTable({
                       }
                     >
                       <Wrench className="h-3.5 w-3.5" />
-                      {isOpen ? "Cancelar" : "Aprobar directo (OT)"}
+                      {isOpen ? "Cancel" : "Approve directly (WO)"}
                     </Button>
                   )}
 
@@ -467,7 +467,7 @@ export function QuotesTable({
                       className="inline-flex items-center justify-center gap-1.5 border border-border bg-white px-2.5 py-2 text-xs font-medium text-primary transition hover:border-primary"
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      Editar
+                      Edit
                     </button>
                     <button
                       type="button"
@@ -476,7 +476,7 @@ export function QuotesTable({
                       className="inline-flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      Eliminar
+                      Delete
                     </button>
                   </div>
                 </div>
@@ -485,11 +485,11 @@ export function QuotesTable({
               {isOpen && quote.status !== "APPROVED" && (
                 <div className="border-t border-border bg-ice px-5 py-4">
                   <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-                    Programar orden de trabajo
+                    Schedule work order
                   </p>
                   <div className="grid gap-3 sm:grid-cols-4">
                     <select
-                      aria-label="Asignar"
+                      aria-label="Assign"
                       className="border border-border bg-white px-3 py-2 text-sm"
                       value={draft.techId}
                       onChange={(e) =>
@@ -518,7 +518,7 @@ export function QuotesTable({
                     />
                     <input
                       type="number"
-                      placeholder="Precio estimado ($)"
+                      placeholder="Estimated price ($)"
                       className="border border-border bg-white px-3 py-2 text-sm"
                       value={draft.price}
                       onChange={(e) =>
@@ -535,7 +535,7 @@ export function QuotesTable({
                       disabled={busyId === quote._id}
                       onClick={() => convert(quote._id)}
                     >
-                      {busyId === quote._id ? "Creando…" : "Confirmar OT"}
+                      {busyId === quote._id ? "Creating…" : "Confirm WO"}
                     </Button>
                   </div>
                 </div>
@@ -546,7 +546,7 @@ export function QuotesTable({
 
         {!filtered.length && (
           <div className="border border-border bg-white px-6 py-12 text-center text-sm text-slate">
-            No se encontraron cotizaciones con el filtro actual.
+            No quotes found with the current filter.
           </div>
         )}
       </div>
@@ -562,10 +562,10 @@ export function QuotesTable({
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                  CRM Cotizaciones
+                  Quotes CRM
                 </p>
                 <h3 className="text-lg font-semibold text-primary">
-                  {editingQuote ? "Editar cotización" : "Nueva cotización"}
+                  {editingQuote ? "Edit quote" : "New quote"}
                 </h3>
               </div>
               <button
@@ -580,7 +580,7 @@ export function QuotesTable({
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Nombre del cliente *
+                  Client name *
                 </label>
                 <input
                   type="text"
@@ -600,7 +600,7 @@ export function QuotesTable({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Correo electrónico *
+                  Email *
                 </label>
                 <input
                   type="email"
@@ -620,7 +620,7 @@ export function QuotesTable({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Teléfono *
+                  Phone *
                 </label>
                 <input
                   type="text"
@@ -640,7 +640,7 @@ export function QuotesTable({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Tipo de servicio *
+                  Service type *
                 </label>
                 <select
                   value={qServiceType}
@@ -649,15 +649,15 @@ export function QuotesTable({
                   }
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 >
-                  <option value="MAINTENANCE">Mantenimiento / Poda</option>
-                  <option value="IRRIGATION">Riego</option>
-                  <option value="LANDSCAPING">Paisajismo</option>
+                  <option value="MAINTENANCE">Maintenance / Pruning</option>
+                  <option value="IRRIGATION">Irrigation</option>
+                  <option value="LANDSCAPING">Landscaping</option>
                 </select>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Dirección *
+                  Address *
                 </label>
                 <input
                   type="text"
@@ -677,7 +677,7 @@ export function QuotesTable({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Monto estimado (USD)
+                  Estimated amount (USD)
                 </label>
                 <input
                   type="number"
@@ -685,7 +685,7 @@ export function QuotesTable({
                   min="0"
                   value={qEstimatedPrice}
                   onChange={(e) => setQEstimatedPrice(e.target.value)}
-                  placeholder="Ej. 450.00"
+                  placeholder="e.g. 450.00"
                   className={cn(
                     "w-full border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white",
                     formErrors.estimatedPrice
@@ -702,7 +702,7 @@ export function QuotesTable({
 
               <div>
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Estado
+                  Status
                 </label>
                 <select
                   value={qStatus}
@@ -719,20 +719,20 @@ export function QuotesTable({
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Tamaño de jardín (opcional)
+                  Yard size (optional)
                 </label>
                 <input
                   type="text"
                   value={qYardSize}
                   onChange={(e) => setQYardSize(e.target.value)}
-                  placeholder="Ej. Mediano (5,000 sq ft)"
+                  placeholder="e.g. Medium (5,000 sq ft)"
                   className="w-full border border-border bg-ice px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium uppercase tracking-[0.12em] text-slate">
-                  Descripción del trabajo *
+                  Job description *
                 </label>
                 <textarea
                   rows={3}
@@ -757,14 +757,14 @@ export function QuotesTable({
                 variant="outline"
                 onClick={() => setModalOpen(false)}
               >
-                Cancelar
+                Cancel
               </Button>
               <Button type="submit" variant="accent" disabled={savingForm}>
                 {savingForm
-                  ? "Guardando…"
+                  ? "Saving…"
                   : editingQuote
-                    ? "Guardar cambios"
-                    : "Crear cotización"}
+                    ? "Save changes"
+                    : "Create quote"}
               </Button>
             </div>
           </form>

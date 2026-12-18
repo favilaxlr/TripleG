@@ -18,7 +18,7 @@ export default function AdminEvidencePage() {
         const data = await api.listWorkOrders(token);
         setWorkOrders(data.workOrders);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error al cargar");
+        setError(err instanceof Error ? err.message : "Could not load");
       }
     }
     load();
@@ -28,10 +28,10 @@ export default function AdminEvidencePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-primary">
-          Evidencias fotográficas
+          Photo evidence
         </h1>
         <p className="mt-1 text-sm text-slate">
-          Fotos Antes / Después subidas por técnicos desde la app móvil.
+          Before / After photos uploaded by technicians from the mobile app.
         </p>
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}

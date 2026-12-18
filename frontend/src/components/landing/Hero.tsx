@@ -5,10 +5,10 @@ import { ArrowDown, ArrowRight, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 
 const metrics = [
-  { value: "500+", label: "Sistemas instalados" },
-  { value: "40%", label: "Ahorro hídrico promedio" },
-  { value: "24 h", label: "Respuesta en fugas" },
-  { value: "DFW", label: "Lewisville y alrededores" },
+  { value: "500+", label: "Systems installed" },
+  { value: "40%", label: "Average water savings" },
+  { value: "24 h", label: "Leak response" },
+  { value: "DFW", label: "Lewisville and nearby" },
 ];
 
 export function Hero() {
@@ -19,7 +19,7 @@ export function Hero() {
     >
       <Image
         src="https://images.unsplash.com/photo-1558904541-efa843a96f01?auto=format&fit=crop&w=2400&q=80"
-        alt="Sistema de riego y paisajismo residencial"
+        alt="Residential irrigation and landscaping"
         fill
         priority
         className="object-cover"
@@ -44,7 +44,7 @@ export function Hero() {
           transition={{ duration: 0.65, delay: 0.08 }}
           className="max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
         >
-          Ingeniería de riego y paisajismo con precisión corporativa.
+          Irrigation and landscaping engineering with corporate precision.
         </motion.h1>
 
         <motion.p
@@ -53,8 +53,8 @@ export function Hero() {
           transition={{ duration: 0.65, delay: 0.18 }}
           className="mt-5 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg"
         >
-          Diseñamos, instalamos y mantenemos sistemas hidráulicos inteligentes y
-          exteriores duraderos para propiedades residenciales y comerciales.
+          We design, install, and maintain smart irrigation systems and lasting
+          outdoor spaces for residential and commercial properties.
         </motion.p>
 
         <motion.div
@@ -67,14 +67,14 @@ export function Hero() {
             href="#cotizar"
             className="inline-flex items-center gap-2 bg-accent px-6 py-3.5 text-sm font-medium text-white transition hover:bg-accent/90"
           >
-            Solicitar cotización
+            Request a quote
             <ArrowRight className="h-4 w-4" />
           </a>
           <a
             href="#servicios"
             className="inline-flex items-center gap-2 border border-white/40 bg-white/5 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition hover:border-white hover:bg-white/10"
           >
-            Explorar servicios
+            Explore services
             <ArrowDown className="h-4 w-4" />
           </a>
         </motion.div>

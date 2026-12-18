@@ -96,10 +96,10 @@ export default function ClientProfileScreen() {
         phone: check.data.phone || "",
       });
       await setUser(updated);
-      setProfileMsg("Perfil actualizado correctamente.");
+      setProfileMsg("Profile updated successfully.");
     } catch (err) {
       setProfileErr(
-        err instanceof Error ? err.message : "No se pudo actualizar el perfil"
+        err instanceof Error ? err.message : "Could not update profile"
       );
     } finally {
       setSavingProfile(false);
@@ -142,10 +142,10 @@ export default function ClientProfileScreen() {
       setCardNumber("");
       setExpiry("");
       setShowAddCard(false);
-      setCardMsg("Tarjeta registrada de forma segura (tokenizada).");
+      setCardMsg("Card saved securely (tokenized).");
     } catch (err) {
       setCardErr(
-        err instanceof Error ? err.message : "No se pudo guardar la tarjeta"
+        err instanceof Error ? err.message : "Could not save the card"
       );
     } finally {
       setCardBusy(false);
@@ -159,7 +159,7 @@ export default function ClientProfileScreen() {
       const res = await api.setDefaultPaymentMethod(token, paymentMethodId);
       setMethods(res.methods);
     } catch (err) {
-      setCardErr(err instanceof Error ? err.message : "Error al actualizar");
+      setCardErr(err instanceof Error ? err.message : "Could not update");
     } finally {
       setCardBusy(false);
     }
@@ -172,7 +172,7 @@ export default function ClientProfileScreen() {
       const res = await api.deletePaymentMethod(token, paymentMethodId);
       setMethods(res.methods);
     } catch (err) {
-      setCardErr(err instanceof Error ? err.message : "Error al eliminar");
+      setCardErr(err instanceof Error ? err.message : "Could not delete");
     } finally {
       setCardBusy(false);
     }
@@ -187,8 +187,8 @@ export default function ClientProfileScreen() {
 
   return (
     <Screen
-      title="Mi perfil y pagos"
-      subtitle="Actualiza tus datos y administra tarjetas tokenizadas."
+      title="My profile and payments"
+      subtitle="Update your details and manage tokenized cards."
     >
       {/* Identity Header */}
       <Card>
@@ -200,13 +200,13 @@ export default function ClientProfileScreen() {
           </View>
           <View className="flex-1">
             <Text className="text-base font-semibold text-primary">
-              {user?.name || "Cliente"}
+              {user?.name || "Client"}
             </Text>
             <Text className="text-xs text-slate">{user?.email}</Text>
           </View>
         </View>
 
-        <Text className="mb-1 mt-4 text-xs text-slate">Nombre completo *</Text>
+        <Text className="mb-1 mt-4 text-xs text-slate">Full name *</Text>
         <TextInput
           value={name}
           onChangeText={setName}
@@ -222,7 +222,7 @@ export default function ClientProfileScreen() {
         ) : null}
 
         <Text className="mb-1 mt-3 text-xs text-slate">
-          Dirección de la propiedad *
+          Property address *
         </Text>
         <TextInput
           value={address}
@@ -238,7 +238,7 @@ export default function ClientProfileScreen() {
           </Text>
         ) : null}
 
-        <Text className="mb-1 mt-3 text-xs text-slate">Teléfono</Text>
+        <Text className="mb-1 mt-3 text-xs text-slate">Phone</Text>
         <TextInput
           keyboardType="phone-pad"
           value={phone}
@@ -267,7 +267,7 @@ export default function ClientProfileScreen() {
 
         <View className="mt-4">
           <Button
-            label="Guardar perfil"
+            label="Save profile"
             variant="accent"
             loading={savingProfile}
             onPress={saveProfile}
@@ -281,10 +281,10 @@ export default function ClientProfileScreen() {
           <View className="flex-row items-center justify-between">
             <View className="flex-1">
               <Text className="text-xs uppercase tracking-[2px] text-slate">
-                Tarjetas guardadas
+                Saved cards
               </Text>
               <Text className="mt-0.5 text-[11px] text-slate">
-                Tokenización PCI ({paymentMode}) · sin almacenar datos crudos
+                PCI tokenization ({paymentMode}) · raw card data is not stored
               </Text>
             </View>
             <Pressable
@@ -296,7 +296,7 @@ export default function ClientProfileScreen() {
               className="border border-primary bg-primary px-3 py-1.5"
             >
               <Text className="text-xs font-semibold text-white">
-                {showAddCard ? "Cerrar" : "+ Agregar"}
+                {showAddCard ? "Close" : "+ Add"}
               </Text>
             </Pressable>
           </View>
@@ -313,7 +313,7 @@ export default function ClientProfileScreen() {
           {showAddCard ? (
             <View className="mt-3 border border-border bg-ice p-3">
               <Text className="mb-1 text-xs text-slate">
-                Titular de la tarjeta *
+                Cardholder name *
               </Text>
               <TextInput
                 value={holderName}
@@ -332,7 +332,7 @@ export default function ClientProfileScreen() {
               ) : null}
 
               <Text className="mb-1 mt-3 text-xs text-slate">
-                Número de tarjeta (solo últimos 4 se guardan) *
+                Card number (only last 4 are saved) *
               </Text>
               <TextInput
                 keyboardType="number-pad"
@@ -355,7 +355,7 @@ export default function ClientProfileScreen() {
               ) : null}
 
               <Text className="mb-1 mt-3 text-xs text-slate">
-                Vencimiento (MM/AA) *
+                Expiration (MM/YY) *
               </Text>
               <TextInput
                 value={expiry}
@@ -376,7 +376,7 @@ export default function ClientProfileScreen() {
 
               <View className="mt-3">
                 <Button
-                  label="Guardar tarjeta tokenizada"
+                  label="Save tokenized card"
                   variant="accent"
                   loading={cardBusy}
                   onPress={addCard}
@@ -387,8 +387,8 @@ export default function ClientProfileScreen() {
 
           {methods.length === 0 ? (
             <Text className="mt-3 text-sm text-slate">
-              Aún no tienes tarjetas registradas. Agrega una para agilizar tus
-              pagos de servicio.
+              You have no saved cards yet. Add one to speed up your
+              service payments.
             </Text>
           ) : (
             methods.map((m) => (
@@ -402,12 +402,12 @@ export default function ClientProfileScreen() {
                   </Text>
                   {m.isDefault ? (
                     <Text className="text-xs font-semibold text-accent">
-                      Principal
+                      Default
                     </Text>
                   ) : null}
                 </View>
                 <Text className="mt-0.5 text-xs text-slate">
-                  Vence {String(m.expMonth).padStart(2, "0")}/{m.expYear}
+                  Expires {String(m.expMonth).padStart(2, "0")}/{m.expYear}
                   {m.holderName ? ` · ${m.holderName}` : ""}
                 </Text>
                 <View className="mt-2 flex-row gap-2">
@@ -418,7 +418,7 @@ export default function ClientProfileScreen() {
                       className="border border-border bg-ice px-2.5 py-1.5"
                     >
                       <Text className="text-xs font-medium text-primary">
-                        Marcar principal
+                        Set as default
                       </Text>
                     </Pressable>
                   ) : null}
@@ -428,7 +428,7 @@ export default function ClientProfileScreen() {
                     className="border border-red-200 bg-red-50 px-2.5 py-1.5"
                   >
                     <Text className="text-xs font-medium text-red-700">
-                      Eliminar
+                      Delete
                     </Text>
                   </Pressable>
                 </View>
@@ -439,7 +439,7 @@ export default function ClientProfileScreen() {
       </View>
 
       <View className="mt-6">
-        <Button label="Cerrar sesión" variant="outline" onPress={logout} />
+        <Button label="Sign out" variant="outline" onPress={logout} />
       </View>
     </Screen>
   );
