@@ -8,6 +8,7 @@ import paymentRoutes from "./paymentRoutes";
 import proposalRoutes from "./proposalRoutes";
 import quoteRoutes from "./quoteRoutes";
 import serviceRoutes from "./serviceRoutes";
+import statementRoutes from "./statementRoutes";
 import userRoutes from "./userRoutes";
 import workOrderRoutes from "./workOrderRoutes";
 
@@ -42,6 +43,7 @@ router.use("/crews", crewRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/proposals", proposalRoutes);
 router.use("/services", serviceRoutes);
+router.use("/statements", statementRoutes);
 router.use("/quotes", quoteRoutes);
 router.use("/work-orders", workOrderRoutes);
 

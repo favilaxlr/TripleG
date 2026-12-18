@@ -34,6 +34,13 @@ router.get(
   asyncHandler(quoteController.listAssignees)
 );
 
+router.post(
+  "/next-number",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(quoteController.nextQuoteNumber)
+);
+
 router.get(
   "/:id",
   authenticate,

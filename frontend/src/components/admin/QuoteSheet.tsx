@@ -22,14 +22,16 @@ function todayLabel(): string {
 
 export function QuoteSheet({
   lines,
+  quoteNumber: initialQuoteNumber,
   onClose,
 }: {
   lines: QuoteLine[];
+  quoteNumber: string;
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
-  const [quoteNumber, setQuoteNumber] = useState("");
+  const [quoteNumber, setQuoteNumber] = useState(initialQuoteNumber);
   const [clientName, setClientName] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
@@ -164,7 +166,9 @@ export function QuoteSheet({
       `}</style>
 
       <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3 print:hidden">
-        <p className="text-sm font-medium text-primary">Cotización</p>
+        <p className="text-sm font-medium text-primary">
+          Cotización{quoteNumber ? ` ${quoteNumber}` : ""}
+        </p>
         <div className="flex gap-2">
           <Button
             type="button"

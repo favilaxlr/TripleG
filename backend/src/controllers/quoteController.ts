@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { Counter } from "../models/Counter";
 import { Crew } from "../models/Crew";
 import { QuoteRequest, QUOTE_STATUSES } from "../models/QuoteRequest";
 import { SERVICE_CATEGORIES } from "../models/Service";
@@ -262,6 +263,16 @@ export async function convertQuoteToWorkOrder(
     .populate("quoteId");
 
   res.status(201).json({ workOrder: populated, quote });
+}
+
+export async function nextQuoteNumber(_req: Request, res: Response): Promise<void> {
+  const counter = await Counter.findOneAndUpdate(
+    { key: "quote" },
+    { $inc: { seq: 1 } },
+    { new: true, upsert: true }
+  );
+  const seq = counter?.seq ?? 1;
+  res.json({ quoteNumber: `QUOTE-${String(seq).padStart(4, "0")}` });
 }
 
 const ASSIGNEE_NAMES = ["Marco Garcia", "Salomon Garcia"] as const;

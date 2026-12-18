@@ -9,6 +9,7 @@ import type {
   PaymentMode,
   Proposal,
   QuoteRequest,
+  AccountStatement,
   SavedPaymentMethod,
   Service,
   ServicePrice,
@@ -178,6 +179,29 @@ export const api = {
     );
   },
 
+  createStatement(body: {
+    clientName: string;
+    clientEmail: string;
+    clientPhone: string;
+    address: string;
+    planName: string;
+    amountCents: number;
+    brand: string;
+    last4: string;
+    quoteId?: string;
+  }) {
+    return request<{ statement: AccountStatement }>("/statements", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  },
+
+  getStatement(token: string) {
+    return request<{ statement: AccountStatement }>(
+      `/statements/${encodeURIComponent(token)}`
+    );
+  },
+
   createQuote(payload: FormData, token?: string | null) {
     return request<{ quote: QuoteRequest }>(
       "/quotes",
@@ -200,6 +224,14 @@ export const api = {
   listQuotes(token: string, status?: string) {
     const q = status ? `?status=${status}` : "";
     return request<{ quotes: QuoteRequest[] }>(`/quotes${q}`, {}, token);
+  },
+
+  nextQuoteNumber(token: string) {
+    return request<{ quoteNumber: string }>(
+      "/quotes/next-number",
+      { method: "POST" },
+      token
+    );
   },
 
   updateQuote(

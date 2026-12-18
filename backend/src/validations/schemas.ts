@@ -326,6 +326,31 @@ export const createCrewSchema = z.object({
   notes: optionalTrimmed(600),
 });
 
+export const createStatementSchema = z
+  .object({
+    clientName: z.string().trim().min(2).max(120),
+    clientEmail: emailField,
+    clientPhone: z.string().trim().min(7).max(30),
+    address: z.string().trim().min(5).max(240),
+    planName: z.string().trim().min(2).max(80),
+    amountCents: z.number().int().min(1).max(10_000_000),
+    brand: z.enum(["visa", "mastercard", "amex", "discover"]),
+    last4: z.string().trim().regex(/^\d{4}$/),
+    quoteId: z.string().trim().max(64).optional(),
+    cardNumber: z.unknown().optional(),
+    number: z.unknown().optional(),
+    cvc: z.unknown().optional(),
+    cvv: z.unknown().optional(),
+  })
+  .refine(
+    (data) =>
+      data.cardNumber === undefined &&
+      data.number === undefined &&
+      data.cvc === undefined &&
+      data.cvv === undefined,
+    { message: "No se acepta el número completo ni el código de la tarjeta." }
+  );
+
 export const updateCrewSchema = z.object({
   name: z
     .string()

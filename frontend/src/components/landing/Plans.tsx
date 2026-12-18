@@ -2,7 +2,9 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { inspectCard } from "@/lib/cardCheck";
 import { ApiError, api } from "@/lib/api";
 import { sandboxCardSchema, validateWithSchema } from "@/lib/validations";
 
@@ -140,9 +142,14 @@ export function Plans() {
   );
 }
 
+function planCents(price: string): number {
+  const dollars = Number(price.replace(/[^0-9.]/g, ""));
+  if (!Number.isFinite(dollars) || dollars <= 0) return 0;
+  return Math.round(dollars * 100);
+}
+
 function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
-  const [paid, setPaid] = useState(false);
-  const [address, setAddress] = useState("");
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -168,8 +175,9 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
       setError(card.firstError);
       return;
     }
-    if (cvc.length < 3 || cvc.length > 4) {
-      setError("Ingresa el código de seguridad de la tarjeta");
+    const checked = inspectCard(card.data.cardNumber, cvc);
+    if (!checked.ok) {
+      setError(checked.message);
       return;
     }
     if (!clientName || !clientEmail || !clientPhone || property.length < 5) {
@@ -177,7 +185,13 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
       return;
     }
 
-    const last4 = card.data.cardNumber.slice(-4);
+    const amountCents = planCents(plan.price);
+    if (amountCents <= 0) {
+      setError("No se pudo calcular el importe del plan");
+      return;
+    }
+
+    const last4 = checked.last4;
     const payload = new FormData();
     payload.set("clientName", clientName);
     payload.set("clientEmail", clientEmail);
@@ -191,9 +205,19 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 
     setBusy(true);
     try {
-      await api.createQuote(payload);
-      setAddress(property);
-      setPaid(true);
+      const created = await api.createQuote(payload);
+      const statement = await api.createStatement({
+        clientName,
+        clientEmail,
+        clientPhone,
+        address: property,
+        planName: plan.name,
+        amountCents,
+        brand: checked.brand,
+        last4,
+        quoteId: created.quote._id,
+      });
+      router.push(`/estado-de-cuenta/${statement.statement.token}`);
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -231,13 +255,7 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
           </button>
         </div>
 
-        {paid ? (
-          <p className="mt-6 border border-primary/20 bg-ice px-4 py-4 text-sm leading-relaxed text-primary">
-            Pago recibido. Nuestro personal visitará tu propiedad
-            {address ? ` en ${address}` : ""} para realizar el trabajo.
-          </p>
-        ) : (
-          <form onSubmit={onSubmit} className="mt-6 space-y-3" autoComplete="on">
+        <form onSubmit={onSubmit} className="mt-6 space-y-3" autoComplete="on">
             <CheckoutField label="Nombre" name="clientName" autoComplete="name" required />
             <CheckoutField label="Correo" name="clientEmail" type="email" autoComplete="email" required />
             <CheckoutField label="Teléfono" name="clientPhone" autoComplete="tel" required />
@@ -275,10 +293,9 @@ function PlanCheckout({ plan, onClose }: { plan: Plan; onClose: () => void }) {
               disabled={busy}
               className="w-full bg-accent px-5 py-3 text-sm font-medium text-white disabled:opacity-60"
             >
-              {busy ? "Procesando pago…" : `Pagar ${plan.price}`}
+              {busy ? "Verificando tarjeta…" : `Pagar ${plan.price}`}
             </button>
           </form>
-        )}
       </div>
     </div>
   );

@@ -30,6 +30,8 @@ export function QuoteBuilder({
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const [generated, setGenerated] = useState(false);
+  const [quoteNumber, setQuoteNumber] = useState("");
+  const [numbering, setNumbering] = useState(false);
   const [services, setServices] = useState<ServicePrice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -107,6 +109,29 @@ export function QuoteBuilder({
   function closePanel() {
     setConfirmClear(false);
     setOpen(false);
+  }
+
+  async function generateQuote() {
+    const token = getToken();
+    if (!token) {
+      setError("No hay sesión activa.");
+      return;
+    }
+    setNumbering(true);
+    try {
+      const data = await api.nextQuoteNumber(token);
+      setQuoteNumber(data.quoteNumber);
+      setError(null);
+      setGenerated(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo asignar el número de cotización."
+      );
+    } finally {
+      setNumbering(false);
+    }
   }
 
   return (
@@ -377,17 +402,21 @@ export function QuoteBuilder({
               type="button"
               variant="accent"
               className="px-4 py-2"
-              disabled={serviceCount === 0}
-              onClick={() => setGenerated(true)}
+              disabled={serviceCount === 0 || numbering}
+              onClick={() => void generateQuote()}
             >
-              Generar cotización
+              {numbering ? "Asignando número..." : "Generar cotización"}
             </Button>
           </div>
         </footer>
       </aside>
 
       {generated && (
-        <QuoteSheet lines={lines} onClose={() => setGenerated(false)} />
+        <QuoteSheet
+          lines={lines}
+          quoteNumber={quoteNumber}
+          onClose={() => setGenerated(false)}
+        />
       )}
     </>
   );

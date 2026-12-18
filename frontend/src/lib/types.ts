@@ -95,6 +95,19 @@ export interface SavedPaymentMethod {
   createdAt: string;
 }
 
+export interface AccountStatement {
+  token: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  address: string;
+  planName: string;
+  amountCents: number;
+  brand: string;
+  last4: string;
+  createdAt: string;
+}
+
 export interface SetupIntentResponse {
   mode: PaymentMode;
   clientSecret: string;
