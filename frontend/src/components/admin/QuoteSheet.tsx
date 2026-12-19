@@ -20,22 +20,35 @@ function todayLabel(): string {
   });
 }
 
+function displayDate(value?: string): string {
+  if (!value) return todayLabel();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (iso) return `${iso[2]}/${iso[3]}/${iso[1]}`;
+  return value;
+}
+
 export function QuoteSheet({
   lines,
   quoteNumber: initialQuoteNumber,
+  clientName: initialClientName = "",
+  notes = "",
+  date: initialDate,
   onClose,
 }: {
   lines: QuoteLine[];
   quoteNumber: string;
+  clientName?: string;
+  notes?: string;
+  date?: string;
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const [quoteNumber, setQuoteNumber] = useState(initialQuoteNumber);
-  const [clientName, setClientName] = useState("");
+  const [clientName, setClientName] = useState(initialClientName);
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
-  const [date, setDate] = useState(todayLabel);
+  const [date, setDate] = useState(() => displayDate(initialDate));
   const [signerName, setSignerName] = useState("");
   const [signature, setSignature] = useState<string | null>(null);
   const [savingPdf, setSavingPdf] = useState(false);
@@ -180,6 +193,14 @@ export function QuoteSheet({
           </Button>
           <Button
             type="button"
+            variant="outline"
+            className="px-3 py-2"
+            onClick={() => window.print()}
+          >
+            Print
+          </Button>
+          <Button
+            type="button"
             variant="accent"
             className="px-3 py-2"
             disabled={savingPdf}
@@ -306,6 +327,13 @@ export function QuoteSheet({
             </p>
           </div>
         </div>
+
+        {notes.trim() && (
+          <p className="mt-4 text-sm text-[#374151]">
+            <span className="font-semibold">Notes: </span>
+            {notes}
+          </p>
+        )}
 
         <div className="mt-8 text-sm italic text-[#374151]">
           <p className="font-semibold not-italic">Payment Structure</p>

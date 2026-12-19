@@ -18,7 +18,20 @@ export type QuoteListAction =
   | { type: "increment"; serviceId: string }
   | { type: "decrement"; serviceId: string }
   | { type: "remove"; serviceId: string }
+  | { type: "setQuantity"; serviceId: string; quantity: number }
   | { type: "clear" };
+
+export function quantityFromSteps(line: QuoteLine): number {
+  return line.unit === "hour" ? line.steps / 2 : line.steps;
+}
+
+export function stepsFromQuantity(unit: PriceUnit, quantity: number): number {
+  if (unit === "hour") {
+    const steps = Math.round(quantity * 2);
+    return Math.max(1, steps);
+  }
+  return Math.max(1, Math.trunc(quantity));
+}
 
 export const emptyQuoteList: QuoteListState = { lines: [] };
 
@@ -82,6 +95,17 @@ export function quoteListReducer(
     case "remove":
       return {
         lines: state.lines.filter((line) => line.serviceId !== action.serviceId),
+      };
+    case "setQuantity":
+      return {
+        lines: state.lines.map((line) =>
+          line.serviceId === action.serviceId
+            ? {
+                ...line,
+                steps: stepsFromQuantity(line.unit, action.quantity),
+              }
+            : line
+        ),
       };
     case "clear":
       return emptyQuoteList;

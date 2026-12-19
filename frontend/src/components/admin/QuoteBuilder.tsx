@@ -11,9 +11,9 @@ import { PRICE_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
   formatCents,
-  formatQuantity,
   formatServicePrice,
   lineTotalCents,
+  quantityFromSteps,
   quoteTotalCents,
   type QuoteLine,
   type QuoteListAction,
@@ -38,6 +38,12 @@ export function QuoteBuilder({
   const [query, setQuery] = useState("");
   const [openCategories, setOpenCategories] = useState<PriceCategory[]>([]);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [clientName, setClientName] = useState("");
+  const [notes, setNotes] = useState("");
+  const [quoteDate, setQuoteDate] = useState(() =>
+    new Date().toISOString().slice(0, 10)
+  );
+  const [savedLines, setSavedLines] = useState<QuoteLine[] | null>(null);
 
   const load = useCallback(async () => {
     const token = getToken();
@@ -117,17 +123,33 @@ export function QuoteBuilder({
       setError("No active session.");
       return;
     }
+    if (lines.length === 0) return;
     setNumbering(true);
     try {
-      const data = await api.nextQuoteNumber(token);
-      setQuoteNumber(data.quoteNumber);
+      const { quote } = await api.createServiceQuote(token, {
+        clientName: clientName.trim() || undefined,
+        notes: notes.trim() || undefined,
+        date: quoteDate,
+        lines: lines.map((line) => ({
+          serviceId: line.serviceId,
+          quantity: quantityFromSteps(line),
+        })),
+      });
+      setQuoteNumber(quote.quoteNumber);
+      setSavedLines(
+        quote.lines.map((line) => ({
+          serviceId: String(line.serviceId),
+          name: line.name,
+          priceCents: line.unitPriceCents,
+          unit: line.unit,
+          steps: line.unit === "hour" ? Math.round(line.quantity * 2) : line.quantity,
+        }))
+      );
       setError(null);
       setGenerated(true);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not assign the quote number."
+        err instanceof Error ? err.message : "Could not save the quote."
       );
     } finally {
       setNumbering(false);
@@ -241,23 +263,29 @@ export function QuoteBuilder({
                     {expanded && (
                       <ul className="divide-y divide-border">
                         {group.services.map((service) => (
-                          <li key={service._id}>
-                            <button
-                              type="button"
-                              onClick={() => dispatch({ type: "add", service })}
-                              aria-label={`Add ${service.name}`}
-                              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                            >
-                              <span className="font-medium text-carbon">
+                          <li
+                            key={service._id}
+                            className="flex items-center justify-between gap-3 px-4 py-3"
+                          >
+                            <div>
+                              <p className="font-medium text-carbon">
                                 {service.name}
-                              </span>
-                              <span className="shrink-0 text-sm text-primary">
+                              </p>
+                              <p className="text-sm text-primary">
                                 {formatServicePrice(
                                   service.priceCents,
                                   service.unit
                                 )}
-                              </span>
-                            </button>
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="px-3 py-1.5 text-xs"
+                              onClick={() => dispatch({ type: "add", service })}
+                            >
+                              Add
+                            </Button>
                           </li>
                         ))}
                       </ul>
@@ -344,10 +372,24 @@ export function QuoteBuilder({
                       >
                         −
                       </button>
-                      <span className="min-w-10 text-center text-sm text-carbon">
-                        {formatQuantity(line)}
-                        {line.unit === "hour" ? " h" : ""}
-                      </span>
+                      <input
+                        type="number"
+                        min={line.unit === "hour" ? 0.5 : 1}
+                        step={line.unit === "hour" ? 0.5 : 1}
+                        value={quantityFromSteps(line)}
+                        aria-label={`Quantity of ${line.name}`}
+                        onChange={(event) =>
+                          dispatch({
+                            type: "setQuantity",
+                            serviceId: line.serviceId,
+                            quantity: Number(event.target.value),
+                          })
+                        }
+                        className="h-8 w-16 border border-border px-1 text-center text-sm text-carbon outline-none focus:border-primary"
+                      />
+                      {line.unit === "hour" && (
+                        <span className="text-xs text-slate">h</span>
+                      )}
                       <button
                         type="button"
                         aria-label={`Increase quantity of ${line.name}`}
@@ -384,6 +426,35 @@ export function QuoteBuilder({
                 </li>
               ))}
             </ul>
+
+            <div className="space-y-2 border-t border-border px-4 py-3">
+              <label className="block text-xs text-slate">
+                Client (optional)
+                <input
+                  value={clientName}
+                  onChange={(event) => setClientName(event.target.value)}
+                  className="mt-1 w-full border border-border px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
+                />
+              </label>
+              <label className="block text-xs text-slate">
+                Date
+                <input
+                  type="date"
+                  value={quoteDate}
+                  onChange={(event) => setQuoteDate(event.target.value)}
+                  className="mt-1 w-full border border-border px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
+                />
+              </label>
+              <label className="block text-xs text-slate">
+                Notes (optional)
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  rows={2}
+                  className="mt-1 w-full border border-border px-3 py-2 text-sm text-carbon outline-none focus:border-primary"
+                />
+              </label>
+            </div>
           </section>
         </div>
 
@@ -405,7 +476,7 @@ export function QuoteBuilder({
               disabled={serviceCount === 0 || numbering}
               onClick={() => void generateQuote()}
             >
-              {numbering ? "Assigning number..." : "Generate quote"}
+              {numbering ? "Saving quote..." : "Generate quote"}
             </Button>
           </div>
         </footer>
@@ -413,8 +484,11 @@ export function QuoteBuilder({
 
       {generated && (
         <QuoteSheet
-          lines={lines}
+          lines={savedLines ?? lines}
           quoteNumber={quoteNumber}
+          clientName={clientName}
+          notes={notes}
+          date={quoteDate}
           onClose={() => setGenerated(false)}
         />
       )}

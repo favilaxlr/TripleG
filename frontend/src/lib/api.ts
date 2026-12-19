@@ -13,6 +13,7 @@ import type {
   SavedPaymentMethod,
   Service,
   ServicePrice,
+  ServiceQuote,
   SetupIntentResponse,
   SignatureMethod,
   TimeSummary,
@@ -230,6 +231,26 @@ export const api = {
     return request<{ quoteNumber: string }>(
       "/quotes/next-number",
       { method: "POST" },
+      token
+    );
+  },
+
+  listServiceQuotes(token: string) {
+    return request<{ quotes: ServiceQuote[] }>("/quotes/builder", {}, token);
+  },
+
+  createServiceQuote(
+    token: string,
+    body: {
+      clientName?: string;
+      notes?: string;
+      date?: string;
+      lines: { serviceId: string; quantity: number }[];
+    }
+  ) {
+    return request<{ quote: ServiceQuote }>(
+      "/quotes/builder",
+      { method: "POST", body: JSON.stringify(body) },
       token
     );
   },

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import * as quoteController from "../controllers/quoteController";
+import * as serviceQuoteController from "../controllers/serviceQuoteController";
 import { authenticate, authorize, optionalAuth } from "../middleware/auth";
 import { validateBody } from "../middleware/validate";
 import { asyncHandler } from "../utils/asyncHandler";
@@ -39,6 +40,20 @@ router.post(
   authenticate,
   authorize("ADMIN"),
   asyncHandler(quoteController.nextQuoteNumber)
+);
+
+router.get(
+  "/builder",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(serviceQuoteController.listServiceQuotes)
+);
+
+router.post(
+  "/builder",
+  authenticate,
+  authorize("ADMIN"),
+  asyncHandler(serviceQuoteController.createServiceQuote)
 );
 
 router.get(

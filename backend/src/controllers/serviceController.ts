@@ -57,7 +57,7 @@ export function toPriceDto(service: IService) {
     name: service.name || service.title,
     category: service.category,
     priceCents: service.priceCents ?? 0,
-    unit: service.unit ?? "fixed",
+    unit: service.unit === "hour" ? "hour" : "each",
     active: catalogActive(service),
   };
 }
@@ -134,11 +134,12 @@ async function createPriceService(
     });
     return;
   }
-  const unit = body.unit === undefined ? "fixed" : body.unit;
-  if (!isPriceUnit(unit)) {
-    res.status(400).json({ message: "Unit must be fixed or hour" });
+  const rawUnit = body.unit === undefined ? "each" : body.unit;
+  if (!isPriceUnit(rawUnit)) {
+    res.status(400).json({ message: "Unit must be each or hour" });
     return;
   }
+  const unit = rawUnit === "hour" ? "hour" : "each";
 
   const active =
     typeof body.active === "boolean"
@@ -252,10 +253,10 @@ async function updatePriceService(
 
   if (body.unit !== undefined) {
     if (!isPriceUnit(body.unit)) {
-      res.status(400).json({ message: "Unit must be fixed or hour" });
+      res.status(400).json({ message: "Unit must be each or hour" });
       return;
     }
-    updates.unit = body.unit;
+    updates.unit = body.unit === "hour" ? "hour" : "each";
   }
 
   if (body.active !== undefined) {

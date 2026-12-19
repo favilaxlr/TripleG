@@ -134,7 +134,7 @@ export const PRICE_CATEGORIES = [
 ] as const;
 
 export type PriceCategory = (typeof PRICE_CATEGORIES)[number];
-export type PriceUnit = "fixed" | "hour";
+export type PriceUnit = "each" | "fixed" | "hour";
 
 export interface ServicePrice {
   _id: string;
@@ -143,6 +143,28 @@ export interface ServicePrice {
   priceCents: number;
   unit: PriceUnit;
   active: boolean;
+}
+
+export interface ServiceQuoteLine {
+  serviceId: string;
+  name: string;
+  category: PriceCategory;
+  unit: "each" | "hour";
+  quantity: number;
+  unitPriceCents: number;
+  lineTotalCents: number;
+}
+
+export interface ServiceQuote {
+  _id: string;
+  quoteNumber: string;
+  clientName?: string;
+  notes?: string;
+  quoteDate: string;
+  lines: ServiceQuoteLine[];
+  totalCents: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface QuoteRequest {

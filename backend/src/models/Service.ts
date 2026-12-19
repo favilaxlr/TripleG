@@ -18,7 +18,7 @@ export const PRICE_CATEGORIES = [
 ] as const;
 export type PriceCategory = (typeof PRICE_CATEGORIES)[number];
 
-export const PRICE_UNITS = ["fixed", "hour"] as const;
+export const PRICE_UNITS = ["each", "fixed", "hour"] as const;
 export type PriceUnit = (typeof PRICE_UNITS)[number];
 
 const ALL_CATEGORIES = [...SERVICE_CATEGORIES, ...PRICE_CATEGORIES] as const;
